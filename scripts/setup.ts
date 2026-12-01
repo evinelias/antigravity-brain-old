@@ -68,39 +68,33 @@ function installOmniRoute(repoRoot: string, tmpRuntimeDir: string, dryRun: boole
     return;
   }
 
-  const npmCmd = nodeBin("npm");
-  const npmPath = Bun.which(npmCmd);
-  if (!npmPath) {
-    throw new Error(`Required tool '${npmCmd}' was not found in PATH.`);
-  }
-
-  const npmCacheDir = path.join(tmpRuntimeDir, "npm-cache");
-  const npmTmpDir = path.join(tmpRuntimeDir, "tmp");
+  const bunCacheDir = path.join(tmpRuntimeDir, "bun-cache");
+  const bunTmpDir = path.join(tmpRuntimeDir, "tmp");
 
   if (dryRun) {
     logStep(
       "dry-run",
-      `Would install omniroute@3.8.54 into ${omniDir} (npm_config_cache=${npmCacheDir}, TEMP/TMP=${npmTmpDir})`
+      `Would install omniroute@3.8.54 into ${omniDir} via bun add (BUN_INSTALL_CACHE_DIR=${bunCacheDir}, TEMP/TMP=${bunTmpDir})`
     );
     return;
   }
 
   ensureDir(omniDir, false);
-  ensureDir(npmCacheDir, false);
-  ensureDir(npmTmpDir, false);
+  ensureDir(bunCacheDir, false);
+  ensureDir(bunTmpDir, false);
 
   const pkgJsonPath = path.join(omniDir, "package.json");
   if (!fs.existsSync(pkgJsonPath)) {
     fs.writeFileSync(
       pkgJsonPath,
-      JSON.stringify({ name: "omniroute-local", private: true }, null, 2) + "\n",
+      JSON.stringify({ name: "omniroute-local", private: true, trustedDependencies: ["better-sqlite3"] }, null, 2) + "\n",
       "utf8"
     );
   }
 
-  logStep("omniroute", `Installing omniroute@3.8.54 into ${omniDir}...`);
+  logStep("omniroute", `Installing omniroute@3.8.54 into ${omniDir} via bun...`);
   const res = Bun.spawnSync(
-    [npmPath, "install", "--no-audit", "--no-fund", "omniroute@3.8.54"],
+    ["bun", "add", "--cwd", omniDir, "omniroute@3.8.54"],
     {
       cwd: omniDir,
       stdin: "ignore",
@@ -108,15 +102,15 @@ function installOmniRoute(repoRoot: string, tmpRuntimeDir: string, dryRun: boole
       stderr: "inherit",
       env: {
         ...process.env,
-        npm_config_cache: npmCacheDir,
-        TEMP: npmTmpDir,
-        TMP: npmTmpDir,
+        BUN_INSTALL_CACHE_DIR: bunCacheDir,
+        TEMP: bunTmpDir,
+        TMP: bunTmpDir,
       },
     }
   );
 
   if (res.exitCode !== 0) {
-    throw new Error(`npm install omniroute@3.8.54 failed with exit code ${res.exitCode}`);
+    throw new Error(`bun add omniroute@3.8.54 failed with exit code ${res.exitCode}`);
   }
   logStep("omniroute", "Installed omniroute@3.8.54 successfully.");
 }

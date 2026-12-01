@@ -1,4 +1,7 @@
 {
   "name": "omniroute-local",
-  "private": true
+  "private": true,
+  "trustedDependencies": [
+    "better-sqlite3"
+  ]
 }

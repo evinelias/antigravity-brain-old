@@ -135,34 +135,29 @@ try {
     if (Test-Path -LiteralPath $omnirouteBin) {
         Write-Ok "Found tools/omniroute/node_modules/.bin/omniroute.cmd"
     } elseif ($DryRun) {
-        Write-Dry "Would auto-install omniroute@3.8.54 into $omnirouteDir via npm install --prefix (npm_config_cache/TEMP/TMP pinned to $tmpRuntimeDir)"
+        Write-Dry "Would auto-install omniroute@3.8.54 into $omnirouteDir via bun add --cwd (BUN_INSTALL_CACHE_DIR/TEMP/TMP pinned to $tmpRuntimeDir)"
     } else {
-        $npmCmd = Get-Command npm -ErrorAction SilentlyContinue
-        if ($null -eq $npmCmd) {
-            throw "npm not found in PATH; required to auto-install omniroute@3.8.54 into $omnirouteDir."
-        }
-
-        $npmCacheDir = Join-Path $tmpRuntimeDir "npm-cache"
-        foreach ($dir in @($omnirouteDir, $tmpRuntimeDir, $npmCacheDir)) {
+        $bunCacheDir = Join-Path $tmpRuntimeDir "bun-cache"
+        foreach ($dir in @($omnirouteDir, $tmpRuntimeDir, $bunCacheDir)) {
             if (-not (Test-Path -LiteralPath $dir)) {
                 New-Item -ItemType Directory -Path $dir -Force | Out-Null
             }
         }
 
-        Write-Step "Installing omniroute@3.8.54 into $omnirouteDir (cache/temp pinned to $tmpRuntimeDir)..."
-        $prevNpmCache = $env:npm_config_cache
+        Write-Step "Installing omniroute@3.8.54 into $omnirouteDir via bun (cache/temp pinned to $tmpRuntimeDir)..."
+        $prevBunCache = $env:BUN_INSTALL_CACHE_DIR
         $prevTemp = $env:TEMP
         $prevTmp = $env:TMP
         try {
-            $env:npm_config_cache = $npmCacheDir
+            $env:BUN_INSTALL_CACHE_DIR = $bunCacheDir
             $env:TEMP = $tmpRuntimeDir
             $env:TMP = $tmpRuntimeDir
-            & cmd.exe /c "npm install --prefix `"$omnirouteDir`" --no-audit --no-fund omniroute@3.8.54"
+            & bun add --cwd $omnirouteDir omniroute@3.8.54
             if ($LASTEXITCODE -ne 0) {
-                throw "npm install omniroute@3.8.54 failed with exit code $LASTEXITCODE."
+                throw "bun add omniroute@3.8.54 failed with exit code $LASTEXITCODE."
             }
         } finally {
-            $env:npm_config_cache = $prevNpmCache
+            $env:BUN_INSTALL_CACHE_DIR = $prevBunCache
             $env:TEMP = $prevTemp
             $env:TMP = $prevTmp
         }
