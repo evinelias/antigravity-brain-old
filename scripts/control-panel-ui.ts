@@ -10,7 +10,7 @@ export function renderControlPanelHtml(): string {
     --bg: #070b14;
     --bg2: #0d1424;
     --glass: rgba(17, 25, 44, 0.72);
-    --glass-hi: rgba(26, 37, 64, 0.85);
+    --glass-hi: rgba(26, 37, 64, 0.88);
     --border: rgba(148, 163, 184, 0.16);
     --text: #e2e8f0;
     --muted: #94a3b8;
@@ -33,82 +33,227 @@ export function renderControlPanelHtml(): string {
       radial-gradient(800px 500px at 95% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
       linear-gradient(180deg, var(--bg), var(--bg2));
   }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 20px 36px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 20px 44px; }
   .glass {
     background: var(--glass);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 16px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
   }
+
+  /* Compact Header */
   .topbar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; padding: 14px 18px; margin-bottom: 16px;
+    gap: 12px; padding: 12px 18px; margin-bottom: 18px;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
-  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
   .brand small { display: block; color: var(--muted); font-size: 12px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* Pills & Buttons */
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
     background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--border);
+    white-space: nowrap;
   }
   .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .pill.ok { color: var(--ok); background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.3); }
-  .pill.warn { color: var(--warn); background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); }
-  .pill.err { color: var(--err); background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); }
-  .pill.info { color: var(--accent); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); }
+  .pill.ok { color: var(--ok); background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.32); }
+  .pill.warn { color: var(--warn); background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.32); }
+  .pill.err { color: var(--err); background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.32); }
+  .pill.info { color: var(--accent); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); }
+
   button, a.btn {
-    appearance: none; border: 1px solid var(--border); border-radius: 9px;
+    appearance: none; border: 1px solid var(--border); border-radius: 10px;
     background: var(--glass-hi); color: var(--text); text-decoration: none;
-    padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px; transition: 0.15s ease;
+    padding: 8px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: 0.16s ease;
   }
   button:hover, a.btn:hover { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-1px); }
   button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-  .btn-primary { background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.28)); border-color: rgba(56, 189, 248, 0.45); }
-  .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.42); color: #fecaca; }
-  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
-  .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-  .step { padding: 14px 16px; position: relative; }
-  .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .step-num {
-    width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; background: rgba(56, 189, 248, 0.18); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+  .btn-primary {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.32));
+    border-color: rgba(56, 189, 248, 0.52);
   }
-  .step-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .step p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .btn-hero {
+    padding: 12px 22px; font-size: 14px; font-weight: 700; border-radius: 12px;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    border: 1px solid rgba(255, 255, 255, 0.22); color: #fff;
+    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.32);
+  }
+  .btn-hero:hover {
+    filter: brightness(1.08);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 10px 28px rgba(14, 165, 233, 0.45);
+  }
+  .btn-ghost {
+    background: transparent; border-color: rgba(148, 163, 184, 0.25); color: var(--muted);
+    padding: 6px 10px; font-size: 12px;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(148, 163, 184, 0.48); }
+  .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.38); color: #fecaca; }
+
+  /* Next Step Hero Banner */
+  .hero {
+    padding: 24px 26px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+    border-color: rgba(56, 189, 248, 0.42);
+    background:
+      radial-gradient(600px 240px at 0% 0%, rgba(56, 189, 248, 0.16), transparent 65%),
+      linear-gradient(135deg, rgba(17, 25, 44, 0.9), rgba(22, 33, 58, 0.85));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(56, 189, 248, 0.12) inset;
+  }
+  .hero.hero-ready {
+    border-color: rgba(34, 197, 94, 0.42);
+    background:
+      radial-gradient(600px 240px at 0% 0%, rgba(34, 197, 94, 0.15), transparent 65%),
+      linear-gradient(135deg, rgba(13, 28, 34, 0.88), rgba(17, 25, 44, 0.86));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(34, 197, 94, 0.12) inset;
+  }
+  .hero-copy { flex: 1 1 360px; min-width: 0; }
+  .hero-kicker {
+    display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.1px; color: var(--accent); margin-bottom: 6px;
+  }
+  .hero.hero-ready .hero-kicker { color: var(--ok); }
+  .hero h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.2px; }
+  .hero p { margin: 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.5; }
+  .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .ready-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cmd-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 11px; border-radius: 10px; font-family: var(--mono); font-size: 12.5px;
+    background: rgba(5, 10, 20, 0.72); border: 1px solid rgba(34, 197, 94, 0.35); color: #dcfce7;
+  }
+  .cmd-chip button {
+    padding: 3px 8px; font-size: 11px; border-radius: 6px;
+    background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.38); color: #bbf7d0;
+  }
+  .hidden { display: none !important; }
+
+  /* 1 -> 2 -> 3 Visual Stepper */
+  .stepper-track {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .step-conn {
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(148, 163, 184, 0.45); font-size: 18px; font-weight: 700;
+    padding: 0 2px; transition: 0.2s ease;
+  }
+  .step-conn.conn-done { color: var(--ok); text-shadow: 0 0 10px rgba(34, 197, 94, 0.45); }
+  .step {
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .step.step-active {
+    border-color: rgba(56, 189, 248, 0.62);
+    background: rgba(20, 31, 56, 0.88);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), 0 0 22px rgba(56, 189, 248, 0.16);
+    opacity: 1;
+  }
+  .step.step-done {
+    border-color: rgba(34, 197, 94, 0.28);
+    opacity: 0.78;
+  }
+  .step.step-pending {
+    opacity: 0.56;
+  }
+  .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .step-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%; flex: 0 0 26px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+    background: rgba(148, 163, 184, 0.15); color: var(--muted); border: 1px solid var(--border);
+  }
+  .step.step-active .step-num {
+    background: rgba(56, 189, 248, 0.22); color: var(--accent); border-color: rgba(56, 189, 248, 0.55);
+  }
+  .step.step-done .step-num {
+    background: rgba(34, 197, 94, 0.2); color: var(--ok); border-color: rgba(34, 197, 94, 0.5);
+  }
+  .step p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); color: var(--muted); }
+  .chip {
+    font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 6px;
+    background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); color: var(--muted);
+  }
   .chip.ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
   .chip.err { color: var(--err); border-color: rgba(239, 68, 68, 0.35); }
-  .telemetry { padding: 14px 16px; margin-bottom: 16px; }
-  .tel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-  .tel-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  /* Collapsible Advanced & Telemetry */
+  details.advanced { padding: 0; overflow: hidden; }
+  details.advanced > summary {
+    list-style: none; cursor: pointer; user-select: none;
+    padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+    font-size: 13.5px; font-weight: 700; color: var(--text);
+    transition: background 0.15s ease;
+  }
+  details.advanced > summary::-webkit-details-marker { display: none; }
+  details.advanced > summary:hover { background: rgba(56, 189, 248, 0.06); }
+  .adv-sum-left { display: flex; align-items: center; gap: 10px; }
+  .chev {
+    display: inline-block; width: 14px; text-align: center; color: var(--muted);
+    transition: transform 0.18s ease; font-size: 12px;
+  }
+  details.advanced[open] .chev { transform: rotate(90deg); color: var(--accent); }
+  .adv-body {
+    padding: 0 18px 18px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .adv-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding-top: 14px;
+  }
+  .tel-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  }
   .tel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .tel-card { background: rgba(9, 14, 26, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+  .tel-card {
+    background: rgba(9, 14, 26, 0.65); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 13px;
+  }
   .tel-card h4 { margin: 0 0 8px; font-size: 12px; color: var(--accent); letter-spacing: 0.4px; }
-  .kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.1); }
+  .kv {
+    display: flex; justify-content: space-between; gap: 8px; font-size: 12px;
+    padding: 3px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.1);
+  }
   .kv:last-child { border-bottom: 0; }
   .kv span { color: var(--muted); }
   .kv strong { font-family: var(--mono); font-weight: 600; color: var(--text); text-align: right; }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .card-head h2 { margin: 0; font-size: 15px; }
-  .card-head small { color: var(--muted); font-size: 12px; }
-  .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .metric { background: rgba(9, 14, 26, 0.6); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
-  .metric label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-  .metric div { font-family: var(--mono); font-size: 13px; font-weight: 700; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .box {
-    background: rgba(5, 8, 16, 0.82); border: 1px solid var(--border); border-radius: 9px;
-    padding: 9px 11px; font-family: var(--mono); font-size: 11.5px; color: #cbd5e1;
-    min-height: 78px; max-height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card {
+    background: rgba(9, 14, 26, 0.62); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
   }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-head h3 { margin: 0; font-size: 14px; }
+  .card-head small { color: var(--muted); font-size: 11.5px; }
+  .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .metric {
+    background: rgba(5, 8, 16, 0.6); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 9px;
+  }
+  .metric label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .metric div { font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .box {
+    background: rgba(5, 8, 16, 0.82); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-family: var(--mono); font-size: 11px; color: #cbd5e1;
+    min-height: 70px; max-height: 140px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  }
+
   .toast {
     position: fixed; right: 18px; bottom: 18px; padding: 10px 14px; border-radius: 10px;
     background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.45); color: var(--text);
@@ -117,7 +262,12 @@ export function renderControlPanelHtml(): string {
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .toast.err { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
-  @media (max-width: 980px) { .stepper, .tel-grid, .cards { grid-template-columns: 1fr; } }
+
+  @media (max-width: 900px) {
+    .stepper-track { grid-template-columns: 1fr; }
+    .step-conn { transform: rotate(90deg); padding: 0; line-height: 1; }
+    .tel-grid, .cards { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -131,138 +281,179 @@ export function renderControlPanelHtml(): string {
       <span id="overallPill" class="pill">Checking...</span>
     </div>
     <div class="actions">
-      <button id="btnRefresh" class="btn-primary" onclick="refreshStatus(true)">Refresh (?fresh=1)</button>
-      <button id="btnSync" onclick="postAction('/api/sync-combo', 'Sync brain-combo', 'brainOutput')">Sync brain-combo</button>
-      <button onclick="copySecret('/api/secrets/dashboard-password', 'Dashboard Password')">Copy Dashboard Password</button>
+      <button id="btnRefresh" onclick="refreshStatus(true)">Refresh</button>
       <button id="btnStop" class="btn-danger" onclick="stopAll()">Stop All</button>
     </div>
   </header>
 
-  <section class="stepper" aria-label="Onboarding Stepper">
-    <div class="step glass">
-      <div class="step-head">
-        <div class="step-title"><span class="step-num">1</span> Start Local Stack</div>
-        <span id="step1Pill" class="pill">Pending</span>
-      </div>
-      <p>Verify all three local services are listening on 127.0.0.1.</p>
-      <div class="chips">
-        <span id="chipOm" class="chip">OmniRoute :20128</span>
-        <span id="chipGw" class="chip">Gemini Web :8083</span>
-        <span id="chipAi" class="chip">AIStudio :2048</span>
-      </div>
+  <section id="heroBanner" class="hero glass" aria-label="Next Step">
+    <div class="hero-copy">
+      <span id="heroKicker" class="hero-kicker">Next Step</span>
+      <h2 id="heroTitle">Checking local Brain stack...</h2>
+      <p id="heroHelper">Verifying Gemini Web, AI Studio, and OmniRoute status.</p>
     </div>
-    <div class="step glass">
-      <div class="step-head">
-        <div class="step-title"><span class="step-num">2</span> Connect Google Accounts</div>
-        <span id="step2Pill" class="pill">Pending</span>
-      </div>
-      <p>Use <strong>Secondary Account B only</strong>. Sign in to Gemini Web (Open then Capture) and AI Studio below.</p>
-      <div class="chips">
-        <span id="chipGwAuth" class="chip">Gemini Web Session</span>
-        <span id="chipAiAuth" class="chip">AI Studio Auth</span>
-      </div>
-    </div>
-    <div class="step glass">
-      <div class="step-head">
-        <div class="step-title"><span class="step-num">3</span> Verify Brain Ready</div>
-        <span id="step3Pill" class="pill">Pending</span>
-      </div>
-      <p>Confirm <code>brain-combo</code> routing chain and <code>mcp-bridge.json</code> auto-sync.</p>
-      <div class="chips">
-        <span id="chipCombo" class="chip">brain-combo</span>
-        <span id="chipMcp" class="chip">mcp-bridge.json</span>
+    <div class="hero-cta">
+      <button id="heroBtn" class="btn-hero hidden" onclick="runHeroAction()">Continue</button>
+      <button id="heroSecondaryBtn" class="btn-ghost hidden" onclick="postAction('/api/login/gemini-web/open', 'Open Google Login', 'gwMsg')">Re-open Login Window</button>
+      <div id="heroReadyCues" class="ready-chips hidden">
+        <span class="cmd-chip">
+          <span>/brain-orchestrator</span>
+          <button type="button" onclick="copyText('/brain-orchestrator', '/brain-orchestrator')">Copy</button>
+        </span>
+        <span class="cmd-chip">
+          <span>brain-runner.ts</span>
+          <button type="button" onclick="copyText('brain-runner.ts', 'brain-runner.ts')">Copy</button>
+        </span>
       </div>
     </div>
   </section>
 
-  <section class="telemetry glass" aria-label="Live Telemetry and Routing">
-    <div class="tel-head">
-      <div class="section-title" style="margin:0">Live Telemetry &amp; Quota / Routing Order</div>
+  <section class="stepper-track" aria-label="Setup Progress">
+    <article id="stepCard1" class="step glass step-pending">
+      <div class="step-head">
+        <div class="step-title"><span id="stepNum1" class="step-num">1</span> Gemini Web</div>
+        <span id="step1Pill" class="pill">Pending</span>
+      </div>
+      <p>Primary reasoning provider via <code>gemini-web2api-go</code> (Secondary Account B).</p>
+      <div class="chips">
+        <span id="chipGwAuth" class="chip">Gemini Web: Checking</span>
+      </div>
+    </article>
+
+    <div id="conn12" class="step-conn" aria-hidden="true">&#8594;</div>
+
+    <article id="stepCard2" class="step glass step-pending">
+      <div class="step-head">
+        <div class="step-title"><span id="stepNum2" class="step-num">2</span> AI Studio</div>
+        <span id="step2Pill" class="pill">Pending</span>
+      </div>
+      <p>Secondary <code>brain-code</code> &amp; fallback provider via <code>AIStudio2API</code>.</p>
+      <div class="chips">
+        <span id="chipAiAuth" class="chip">AI Studio: Checking</span>
+      </div>
+    </article>
+
+    <div id="conn23" class="step-conn" aria-hidden="true">&#8594;</div>
+
+    <article id="stepCard3" class="step glass step-pending">
+      <div class="step-head">
+        <div class="step-title"><span id="stepNum3" class="step-num">3</span> Orchestrator Ready</div>
+        <span id="step3Pill" class="pill">Pending</span>
+      </div>
+      <p>OmniRoute routing chains and <code>mcp-bridge.json</code> auto-sync.</p>
+      <div class="chips">
+        <span id="chipCombo" class="chip">brain-combo: Checking</span>
+        <span id="chipMcp" class="chip">mcp-bridge.json: Checking</span>
+      </div>
+    </article>
+  </section>
+
+  <details id="advancedDetails" class="advanced glass">
+    <summary>
+      <span class="adv-sum-left">
+        <span class="chev" aria-hidden="true">&#9656;</span>
+        <span>Advanced &amp; Telemetry</span>
+      </span>
+      <span id="advSummaryPill" class="pill">Checking...</span>
+    </summary>
+
+    <div class="adv-body">
+      <div class="adv-toolbar">
+        <div class="chips">
+          <span id="chipOm" class="chip">OmniRoute :20128</span>
+          <span id="chipGw" class="chip">Gemini Web :8083</span>
+          <span id="chipAi" class="chip">AIStudio :2048</span>
+        </div>
+        <div class="actions">
+          <button id="btnSync" onclick="postAction('/api/sync-combo', 'Sync brain-combo', 'brainOutput')">Sync brain-combo</button>
+          <button onclick="copySecret('/api/secrets/dashboard-password', 'Dashboard Password')">Copy Dashboard Password</button>
+          <button class="btn-primary" onclick="postAction('/api/test-brain', 'Test Brain', 'brainOutput')">Test Brain Now</button>
+        </div>
+      </div>
+
       <div class="tel-meta">
         <span id="cacheBadge" class="pill info">--</span>
         <span id="latencyBadge">latency: -- ms</span>
         <span id="generatedBadge">updated: --</span>
       </div>
+
+      <div class="tel-grid">
+        <div class="tel-card">
+          <h4>Routing Order (brain-combo)</h4>
+          <div class="kv"><span>Priority 1 (Primary)</span><strong id="routeP1">gemini-4-neon-thinking</strong></div>
+          <div class="kv"><span>Priority 2 (Secondary)</span><strong id="routeP2">gemini-4-hydrogen</strong></div>
+          <div class="kv"><span>brain-think</span><strong id="routeThink">--</strong></div>
+          <div class="kv"><span>brain-code</span><strong id="routeCode">--</strong></div>
+          <div class="kv"><span>MCP Bridge</span><strong id="telMcp">--</strong></div>
+        </div>
+        <div class="tel-card">
+          <h4>Gemini Web Quota (8083)</h4>
+          <div class="kv"><span>RPM / RPH</span><strong id="telGwRate">-- / --</strong></div>
+          <div class="kv"><span>24h Requests</span><strong id="telGw24h">--</strong></div>
+          <div class="kv"><span>Cookies / Models</span><strong id="telGwCounts">-- / --</strong></div>
+        </div>
+        <div class="tel-card">
+          <h4>AI Studio (2048) &amp; OmniRoute (20128)</h4>
+          <div class="kv"><span>AI Studio Auth / Health</span><strong id="telAiHealth">--</strong></div>
+          <div class="kv"><span>FIRST_EVENT_TIMEOUT</span><strong id="telAiTimeout">-- s</strong></div>
+          <div class="kv"><span>OmniRoute Total / 10m</span><strong id="telOmReq">-- / --</strong></div>
+        </div>
+      </div>
+
+      <div class="cards" aria-label="Provider Controls and Diagnostics">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>1. Gemini Web / Neon</h3>
+              <small>127.0.0.1:8083 · gemini-web2api-go</small>
+            </div>
+            <span id="gwPill" class="pill">--</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><label>Active Cookies</label><div id="gwCookies">--</div></div>
+            <div class="metric"><label>Available Models</label><div id="gwModels">--</div></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="postAction('/api/login/gemini-web/open', 'Open Google Login', 'gwMsg')">1. Open Google Login</button>
+            <button onclick="postAction('/api/login/gemini-web/capture', 'Save Session & Connect', 'gwMsg')">2. Save Session &amp; Connect</button>
+          </div>
+          <div id="gwMsg" class="box">Ready. Use Secondary Account B when logging in.</div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>2. AI Studio Web</h3>
+              <small>127.0.0.1:2048 · AIStudio2API</small>
+            </div>
+            <span id="aiPill" class="pill">--</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><label>Available Models</label><div id="aiModels">--</div></div>
+            <div class="metric"><label>FIRST_EVENT_TIMEOUT</label><div id="aiTimeout">--</div></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="postAction('/api/login/aistudio', 'Connect AI Studio', 'aiLog')">Connect Google Account (AI Studio)</button>
+          </div>
+          <div id="aiLog" class="box">Waiting for status telemetry...</div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>3. OmniRoute &amp; MCP</h3>
+              <small>127.0.0.1:20128 · Orchestrator &amp; Bridge</small>
+            </div>
+            <span id="omPill" class="pill">--</span>
+          </div>
+          <div class="metrics">
+            <div class="metric" style="grid-column:span 2"><label>Active Routing Chain</label><div id="omChain">--</div></div>
+          </div>
+          <div id="brainOutput" class="box">Click "Test Brain Now" to run a live completion check.</div>
+        </article>
+      </div>
     </div>
-    <div class="tel-grid">
-      <div class="tel-card">
-        <h4>Routing Order (brain-combo)</h4>
-        <div class="kv"><span>Priority 1 (Primary)</span><strong id="routeP1">gemini-4-neon-thinking</strong></div>
-        <div class="kv"><span>Priority 2 (Secondary)</span><strong id="routeP2">gemini-4-hydrogen</strong></div>
-        <div class="kv"><span>brain-think</span><strong id="routeThink">--</strong></div>
-        <div class="kv"><span>brain-code</span><strong id="routeCode">--</strong></div>
-        <div class="kv"><span>MCP Bridge</span><strong id="telMcp">--</strong></div>
-      </div>
-      <div class="tel-card">
-        <h4>Gemini Web Quota (8083)</h4>
-        <div class="kv"><span>RPM / RPH</span><strong id="telGwRate">-- / --</strong></div>
-        <div class="kv"><span>24h Requests</span><strong id="telGw24h">--</strong></div>
-        <div class="kv"><span>Cookies / Models</span><strong id="telGwCounts">-- / --</strong></div>
-      </div>
-      <div class="tel-card">
-        <h4>AI Studio (2048) &amp; OmniRoute (20128)</h4>
-        <div class="kv"><span>AI Studio Auth / Health</span><strong id="telAiHealth">--</strong></div>
-        <div class="kv"><span>FIRST_EVENT_TIMEOUT</span><strong id="telAiTimeout">-- s</strong></div>
-        <div class="kv"><span>OmniRoute Total / 10m</span><strong id="telOmReq">-- / --</strong></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="cards" aria-label="Provider and Login Cards">
-    <article class="card glass">
-      <div class="card-head">
-        <div>
-          <h2>1. Gemini Web / Neon (Primary)</h2>
-          <small>127.0.0.1:8083 · gemini-web2api-go</small>
-        </div>
-        <span id="gwPill" class="pill">--</span>
-      </div>
-      <div class="metrics">
-        <div class="metric"><label>Active Cookies</label><div id="gwCookies">--</div></div>
-        <div class="metric"><label>Available Models</label><div id="gwModels">--</div></div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" onclick="postAction('/api/login/gemini-web/open', 'Open Google Login', 'gwMsg')">1. Open Google Login</button>
-        <button onclick="postAction('/api/login/gemini-web/capture', 'Save Session & Connect', 'gwMsg')">2. Save Session &amp; Connect</button>
-      </div>
-      <div id="gwMsg" class="box">Ready. Use Secondary Account B when logging in.</div>
-    </article>
-
-    <article class="card glass">
-      <div class="card-head">
-        <div>
-          <h2>2. AI Studio Web (Secondary)</h2>
-          <small>127.0.0.1:2048 · AIStudio2API</small>
-        </div>
-        <span id="aiPill" class="pill">--</span>
-      </div>
-      <div class="metrics">
-        <div class="metric"><label>Available Models</label><div id="aiModels">--</div></div>
-        <div class="metric"><label>FIRST_EVENT_TIMEOUT</label><div id="aiTimeout">--</div></div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" onclick="postAction('/api/login/aistudio', 'Connect AI Studio', 'aiLog')">Connect Google Account (AI Studio)</button>
-      </div>
-      <div id="aiLog" class="box">Waiting for status telemetry...</div>
-    </article>
-
-    <article class="card glass">
-      <div class="card-head">
-        <div>
-          <h2>3. OmniRoute brain-combo &amp; MCP</h2>
-          <small>127.0.0.1:20128 · Orchestrator &amp; Bridge</small>
-        </div>
-        <span id="omPill" class="pill">--</span>
-      </div>
-      <div class="metrics">
-        <div class="metric" style="grid-column:span 2"><label>Active Routing Chain</label><div id="omChain">--</div></div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-primary" onclick="postAction('/api/test-brain', 'Test Brain', 'brainOutput')">Test Brain Now</button>
-      </div>
-      <div id="brainOutput" class="box">Click "Test Brain Now" to run a live completion check.</div>
-    </article>
-  </section>
+  </details>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -270,6 +461,8 @@ export function renderControlPanelHtml(): string {
 (function () {
   var el = function (id) { return document.getElementById(id); };
   var toastTimer = null;
+  var gwLoginOpened = false;
+  var currentHeroAction = null;
 
   function toast(msg, isErr) {
     var t = el('toast');
@@ -293,6 +486,13 @@ export function renderControlPanelHtml(): string {
     if (text) n.textContent = text;
   }
 
+  function setStepVisual(cardId, numId, stepIndex, state) {
+    var card = el(cardId);
+    var num = el(numId);
+    if (card) card.className = 'step glass step-' + state;
+    if (num) num.textContent = state === 'done' ? '\\u2713' : String(stepIndex);
+  }
+
   function isUp(obj) {
     if (!obj) return false;
     return Boolean(obj.up || obj.ok || obj.running || obj.healthy || obj.online || obj.status === 'ok' || obj.status === 'online' || obj.status === 'ready');
@@ -313,6 +513,19 @@ export function renderControlPanelHtml(): string {
     return text || 'Done.';
   }
 
+  async function writeClipboard(val) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(val);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = val;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  }
+
   async function req(url, method) {
     var res = await fetch(url, { method: method || 'GET', headers: { 'Accept': 'application/json' } });
     var txt = await res.text();
@@ -320,6 +533,15 @@ export function renderControlPanelHtml(): string {
     try { json = JSON.parse(txt); } catch (e) {}
     return { ok: res.ok, status: res.status, data: json, text: txt };
   }
+
+  window.copyText = async function (val, label) {
+    try {
+      await writeClipboard(val);
+      toast('Copied ' + (label || val) + ' to clipboard');
+    } catch (e) {
+      toast('Copy failed: ' + (e && e.message ? e.message : e), true);
+    }
+  };
 
   window.copySecret = async function (endpoint, label) {
     try {
@@ -329,16 +551,7 @@ export function renderControlPanelHtml(): string {
         toast(label + ' unavailable (' + r.status + ')', true);
         return;
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(val);
-      } else {
-        var ta = document.createElement('textarea');
-        ta.value = val;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
+      await writeClipboard(val);
       toast('Copied ' + label + ' to clipboard');
     } catch (e) {
       toast('Copy failed: ' + (e && e.message ? e.message : e), true);
@@ -348,17 +561,31 @@ export function renderControlPanelHtml(): string {
   window.postAction = async function (endpoint, label, boxId) {
     var box = boxId ? el(boxId) : null;
     if (box) box.textContent = label + '...';
+    var heroBtn = el('heroBtn');
+    if (heroBtn) heroBtn.disabled = true;
     try {
       var r = await req(endpoint, 'POST');
       var msg = formatOut(r.data, r.text);
       if (box) box.textContent = msg;
+      if (endpoint === '/api/login/gemini-web/open' && r.ok) {
+        gwLoginOpened = true;
+      }
+      if (endpoint === '/api/login/gemini-web/capture' && r.ok) {
+        gwLoginOpened = false;
+      }
       toast(r.ok ? (label + ' succeeded') : (label + ' failed (' + r.status + ')'), !r.ok);
       refreshStatus(true);
     } catch (e) {
       var errMsg = label + ' error: ' + (e && e.message ? e.message : e);
       if (box) box.textContent = errMsg;
       toast(errMsg, true);
+    } finally {
+      if (heroBtn) heroBtn.disabled = false;
     }
+  };
+
+  window.runHeroAction = function () {
+    if (typeof currentHeroAction === 'function') currentHeroAction();
   };
 
   window.stopAll = async function () {
@@ -381,11 +608,70 @@ export function renderControlPanelHtml(): string {
       render(r.data);
     } catch (e) {
       setPill('overallPill', 'err', 'Offline / Error');
+      setPill('advSummaryPill', 'err', 'Offline');
       toast('Status check failed: ' + (e && e.message ? e.message : e), true);
     } finally {
       if (btn) btn.disabled = false;
     }
   };
+
+  function updateHero(gwAuth, gwPending, aiAuth, step3Done) {
+    var banner = el('heroBanner');
+    var kicker = el('heroKicker');
+    var title = el('heroTitle');
+    var helper = el('heroHelper');
+    var btn = el('heroBtn');
+    var secBtn = el('heroSecondaryBtn');
+    var readyCues = el('heroReadyCues');
+
+    banner.className = 'hero glass';
+    btn.className = 'btn-hero';
+    secBtn.className = 'btn-ghost hidden';
+    readyCues.className = 'ready-chips hidden';
+
+    if (!gwAuth && !gwPending) {
+      kicker.textContent = 'Next Step · 1 of 3';
+      title.textContent = 'Step 1: Sign in to Gemini Web';
+      helper.textContent = 'Click below to open the local login window and sign in with Secondary Account B.';
+      btn.textContent = 'Login Gemini Web';
+      currentHeroAction = function () {
+        postAction('/api/login/gemini-web/open', 'Open Google Login', 'gwMsg');
+      };
+    } else if (!gwAuth && gwPending) {
+      kicker.textContent = 'Next Step · 1b of 3';
+      title.textContent = 'Step 1b: Save your Gemini Web session';
+      helper.textContent = 'Once you have finished signing in inside the browser window, click Save Session to connect.';
+      btn.textContent = 'Save Session';
+      secBtn.className = 'btn-ghost';
+      currentHeroAction = function () {
+        postAction('/api/login/gemini-web/capture', 'Save Session & Connect', 'gwMsg');
+      };
+    } else if (!aiAuth) {
+      kicker.textContent = 'Next Step · 2 of 3';
+      title.textContent = 'Step 2: Connect AI Studio';
+      helper.textContent = 'Enables the secondary brain-code route and automatic fallback.';
+      btn.textContent = 'Login AI Studio';
+      currentHeroAction = function () {
+        postAction('/api/login/aistudio', 'Connect AI Studio', 'aiLog');
+      };
+    } else if (!step3Done) {
+      kicker.textContent = 'Next Step · 3 of 3';
+      title.textContent = 'Step 3: Sync Orchestrator Routing';
+      helper.textContent = 'Sync brain-combo and verify OmniRoute and MCP Bridge readiness.';
+      btn.textContent = 'Sync brain-combo';
+      currentHeroAction = function () {
+        postAction('/api/sync-combo', 'Sync brain-combo', 'brainOutput');
+      };
+    } else {
+      banner.className = 'hero glass hero-ready';
+      kicker.textContent = 'Stack Ready';
+      title.textContent = 'All Ready!';
+      helper.textContent = 'Gemini Web, AI Studio, and OmniRoute are online. Start working with your orchestrator:';
+      btn.className = 'btn-hero hidden';
+      readyCues.className = 'ready-chips';
+      currentHeroAction = null;
+    }
+  }
 
   function render(d) {
     var s = d.services || {};
@@ -397,12 +683,16 @@ export function renderControlPanelHtml(): string {
     var tel = d.telemetry || d.quota || {};
 
     var omUp = isUp(om), gwUp = isUp(gw), aiUp = isUp(ai);
+    var upCount = (omUp ? 1 : 0) + (gwUp ? 1 : 0) + (aiUp ? 1 : 0);
     var gwCookies = pick(gw.cookieCount !== undefined ? gw.cookieCount : (gw.cookies !== undefined ? gw.cookies : (Array.isArray(gw.accounts) ? gw.accounts.length : null)), 0);
     var gwModels = pick(gw.modelCount !== undefined ? gw.modelCount : (Array.isArray(gw.models) ? gw.models.length : gw.models), 0);
     var aiModels = pick(ai.modelCount !== undefined ? ai.modelCount : (Array.isArray(ai.models) ? ai.models.length : ai.models), 0);
     var aiTimeout = pick(ai.firstEventTimeout || ai.FIRST_EVENT_TIMEOUT || (ai.config && ai.config.FIRST_EVENT_TIMEOUT), 15);
     var aiAuth = Boolean(ai.authenticated || ai.hasAuth || ai.auth || ai.loggedIn || Number(aiModels) > 0);
     var gwAuth = Boolean(gw.authenticated || gw.hasCookies || Number(gwCookies) > 0);
+    if (gwAuth) gwLoginOpened = false;
+    var gwPending = !gwAuth && Boolean(gwLoginOpened || gw.loginOpen || gw.loginInProgress || gw.browserOpen || gw.pendingCapture || gw.cdpActive || d.geminiLoginOpen);
+
     var omTel = tel.omniroute && typeof tel.omniroute === 'object' ? tel.omniroute : {};
     var comboChain = Array.isArray(omTel.brainComboChain) && omTel.brainComboChain.length > 0
       ? omTel.brainComboChain
@@ -413,21 +703,45 @@ export function renderControlPanelHtml(): string {
     var mcpOk = Boolean(mcp.ready || mcp.ok || mcp.exists || mcp.synced || d.mcpBridgeReady);
 
     var allUp = omUp && gwUp && aiUp;
-    var ready = allUp && (gwAuth || aiAuth) && comboOk && mcpOk;
-    setPill('overallPill', ready ? 'ok' : (omUp ? 'warn' : 'err'), ready ? 'Brain Ready' : (omUp ? 'Needs Setup' : 'Stack Stopped'));
+    var step1Done = gwAuth;
+    var step2Done = aiAuth;
+    var step3Done = omUp && comboOk && mcpOk;
+    var allReady = step1Done && step2Done && step3Done;
 
-    setPill('step1Pill', allUp ? 'ok' : 'warn', allUp ? '3/3 Up' : 'Partial');
+    setPill('overallPill', allReady ? 'ok' : (omUp ? 'warn' : 'err'), allReady ? 'All Ready' : (omUp ? 'Setup Needed' : 'Stack Stopped'));
+
+    var latText = d.latencyMs !== undefined && d.latencyMs !== null ? (d.latencyMs + ' ms') : '-- ms';
+    setPill('advSummaryPill', allUp ? 'ok' : (upCount > 0 ? 'warn' : 'err'), upCount + '/3 up · ' + latText);
+
+    updateHero(gwAuth, gwPending, aiAuth, step3Done);
+
+    // 1 -> 2 -> 3 Stepper states
+    var s1State = step1Done ? 'done' : 'active';
+    var s2State = step2Done ? 'done' : (step1Done ? 'active' : 'pending');
+    var s3State = step3Done ? 'done' : ((step1Done && step2Done) ? 'active' : 'pending');
+
+    setStepVisual('stepCard1', 'stepNum1', 1, s1State);
+    setStepVisual('stepCard2', 'stepNum2', 2, s2State);
+    setStepVisual('stepCard3', 'stepNum3', 3, s3State);
+
+    setPill('step1Pill', s1State === 'done' ? 'ok' : 'info', s1State === 'done' ? 'Completed' : (gwPending ? 'Save Session' : 'Current Step'));
+    setPill('step2Pill', s2State === 'done' ? 'ok' : (s2State === 'active' ? 'info' : ''), s2State === 'done' ? 'Completed' : (s2State === 'active' ? 'Current Step' : 'Pending'));
+    setPill('step3Pill', s3State === 'done' ? 'ok' : (s3State === 'active' ? 'info' : ''), s3State === 'done' ? 'Completed' : (s3State === 'active' ? 'Current Step' : 'Pending'));
+
+    var c12 = el('conn12');
+    var c23 = el('conn23');
+    if (c12) c12.className = 'step-conn' + (step1Done ? ' conn-done' : '');
+    if (c23) c23.className = 'step-conn' + (step1Done && step2Done ? ' conn-done' : '');
+
+    setChip('chipGwAuth', gwAuth, 'Gemini Web: ' + (gwAuth ? 'Connected' : (gwPending ? 'Awaiting Save' : 'Login Required')));
+    setChip('chipAiAuth', aiAuth, 'AI Studio: ' + (aiAuth ? 'Connected' : 'Login Required'));
+    setChip('chipCombo', comboOk, 'brain-combo: ' + (comboOk ? 'Ready' : 'Not Synced'));
+    setChip('chipMcp', mcpOk, 'mcp-bridge.json: ' + (mcpOk ? 'Synced' : 'Missing'));
+
+    // Advanced & Telemetry updates (always live even when collapsed)
     setChip('chipOm', omUp, 'OmniRoute :20128 ' + (omUp ? 'OK' : 'DOWN'));
     setChip('chipGw', gwUp, 'Gemini Web :8083 ' + (gwUp ? 'OK' : 'DOWN'));
     setChip('chipAi', aiUp, 'AIStudio :2048 ' + (aiUp ? 'OK' : 'DOWN'));
-
-    setPill('step2Pill', (gwAuth && aiAuth) ? 'ok' : ((gwAuth || aiAuth) ? 'warn' : 'err'), (gwAuth && aiAuth) ? 'Connected' : ((gwAuth || aiAuth) ? '1/2 Connected' : 'Not Connected'));
-    setChip('chipGwAuth', gwAuth, 'Gemini Web: ' + (gwAuth ? 'Connected' : 'Login Required'));
-    setChip('chipAiAuth', aiAuth, 'AI Studio: ' + (aiAuth ? 'Connected' : 'Login Required'));
-
-    setPill('step3Pill', (comboOk && mcpOk) ? 'ok' : 'warn', (comboOk && mcpOk) ? 'Verified' : 'Pending');
-    setChip('chipCombo', comboOk, 'brain-combo: ' + (comboOk ? 'Ready' : 'Not Synced'));
-    setChip('chipMcp', mcpOk, 'mcp-bridge.json: ' + (mcpOk ? 'Synced' : 'Missing'));
 
     setPill('cacheBadge', d.cached ? 'info' : 'ok', d.cached ? 'CACHED' : 'FRESH');
     el('latencyBadge').textContent = 'latency: ' + pick(d.latencyMs, '--') + ' ms';
