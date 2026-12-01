@@ -1,0 +1,479 @@
+export function renderControlPanelHtml(): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>OmniRoute Brain Control Panel</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg2: #0d1424;
+    --glass: rgba(17, 25, 44, 0.72);
+    --glass-hi: rgba(26, 37, 64, 0.85);
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--sans);
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 20px 36px; }
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 18px; margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+  .brand small { display: block; color: var(--muted); font-size: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--border);
+  }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.ok { color: var(--ok); background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.3); }
+  .pill.warn { color: var(--warn); background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); }
+  .pill.err { color: var(--err); background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); }
+  .pill.info { color: var(--accent); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.3); }
+  button, a.btn {
+    appearance: none; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--glass-hi); color: var(--text); text-decoration: none;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: 0.15s ease;
+  }
+  button:hover, a.btn:hover { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-1px); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-primary { background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.28)); border-color: rgba(56, 189, 248, 0.45); }
+  .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.42); color: #fecaca; }
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
+  .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .step { padding: 14px 16px; position: relative; }
+  .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; background: rgba(56, 189, 248, 0.18); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .step-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .step p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border); color: var(--muted); }
+  .chip.ok { color: var(--ok); border-color: rgba(34, 197, 94, 0.35); }
+  .chip.err { color: var(--err); border-color: rgba(239, 68, 68, 0.35); }
+  .telemetry { padding: 14px 16px; margin-bottom: 16px; }
+  .tel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .tel-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .tel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tel-card { background: rgba(9, 14, 26, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+  .tel-card h4 { margin: 0 0 8px; font-size: 12px; color: var(--accent); letter-spacing: 0.4px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.1); }
+  .kv:last-child { border-bottom: 0; }
+  .kv span { color: var(--muted); }
+  .kv strong { font-family: var(--mono); font-weight: 600; color: var(--text); text-align: right; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-head h2 { margin: 0; font-size: 15px; }
+  .card-head small { color: var(--muted); font-size: 12px; }
+  .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .metric { background: rgba(9, 14, 26, 0.6); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+  .metric label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .metric div { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .box {
+    background: rgba(5, 8, 16, 0.82); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 11px; font-family: var(--mono); font-size: 11.5px; color: #cbd5e1;
+    min-height: 78px; max-height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; padding: 10px 14px; border-radius: 10px;
+    background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.45); color: var(--text);
+    font-size: 12.5px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none;
+    transform: translateY(8px); transition: 0.2s ease; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
+  @media (max-width: 980px) { .stepper, .tel-grid, .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar glass">
+    <div class="brand">
+      <div>
+        <h1>OmniRoute Brain Control Panel</h1>
+        <small>Local Web-First Stack · 127.0.0.1:20129</small>
+      </div>
+      <span id="overallPill" class="pill">Checking...</span>
+    </div>
+    <div class="actions">
+      <button id="btnRefresh" class="btn-primary" onclick="refreshStatus(true)">Refresh (?fresh=1)</button>
+      <button id="btnSync" onclick="postAction('/api/sync-combo', 'Sync brain-combo', 'brainOutput')">Sync brain-combo</button>
+      <button onclick="copySecret('/api/secrets/dashboard-password', 'Dashboard Password')">Copy Dashboard Password</button>
+      <button id="btnStop" class="btn-danger" onclick="stopAll()">Stop All</button>
+    </div>
+  </header>
+
+  <section class="stepper" aria-label="Onboarding Stepper">
+    <div class="step glass">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">1</span> Start Local Stack</div>
+        <span id="step1Pill" class="pill">Pending</span>
+      </div>
+      <p>Verify all three local services are listening on 127.0.0.1.</p>
+      <div class="chips">
+        <span id="chipOm" class="chip">OmniRoute :20128</span>
+        <span id="chipGw" class="chip">Gemini Web :8083</span>
+        <span id="chipAi" class="chip">AIStudio :2048</span>
+      </div>
+    </div>
+    <div class="step glass">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">2</span> Connect Google Accounts</div>
+        <span id="step2Pill" class="pill">Pending</span>
+      </div>
+      <p>Use <strong>Secondary Account B only</strong>. Sign in to Gemini Web (Open then Capture) and AI Studio below.</p>
+      <div class="chips">
+        <span id="chipGwAuth" class="chip">Gemini Web Session</span>
+        <span id="chipAiAuth" class="chip">AI Studio Auth</span>
+      </div>
+    </div>
+    <div class="step glass">
+      <div class="step-head">
+        <div class="step-title"><span class="step-num">3</span> Verify Brain Ready</div>
+        <span id="step3Pill" class="pill">Pending</span>
+      </div>
+      <p>Confirm <code>brain-combo</code> routing chain and <code>mcp-bridge.json</code> auto-sync.</p>
+      <div class="chips">
+        <span id="chipCombo" class="chip">brain-combo</span>
+        <span id="chipMcp" class="chip">mcp-bridge.json</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="telemetry glass" aria-label="Live Telemetry and Routing">
+    <div class="tel-head">
+      <div class="section-title" style="margin:0">Live Telemetry &amp; Quota / Routing Order</div>
+      <div class="tel-meta">
+        <span id="cacheBadge" class="pill info">--</span>
+        <span id="latencyBadge">latency: -- ms</span>
+        <span id="generatedBadge">updated: --</span>
+      </div>
+    </div>
+    <div class="tel-grid">
+      <div class="tel-card">
+        <h4>Routing Order (brain-combo)</h4>
+        <div class="kv"><span>Priority 1 (Primary)</span><strong id="routeP1">gemini-4-neon-thinking</strong></div>
+        <div class="kv"><span>Priority 2 (Secondary)</span><strong id="routeP2">gemini-4-hydrogen</strong></div>
+        <div class="kv"><span>brain-think</span><strong id="routeThink">--</strong></div>
+        <div class="kv"><span>brain-code</span><strong id="routeCode">--</strong></div>
+        <div class="kv"><span>MCP Bridge</span><strong id="telMcp">--</strong></div>
+      </div>
+      <div class="tel-card">
+        <h4>Gemini Web Quota (8083)</h4>
+        <div class="kv"><span>RPM / RPH</span><strong id="telGwRate">-- / --</strong></div>
+        <div class="kv"><span>24h Requests</span><strong id="telGw24h">--</strong></div>
+        <div class="kv"><span>Cookies / Models</span><strong id="telGwCounts">-- / --</strong></div>
+      </div>
+      <div class="tel-card">
+        <h4>AI Studio (2048) &amp; OmniRoute (20128)</h4>
+        <div class="kv"><span>AI Studio Auth / Health</span><strong id="telAiHealth">--</strong></div>
+        <div class="kv"><span>FIRST_EVENT_TIMEOUT</span><strong id="telAiTimeout">-- s</strong></div>
+        <div class="kv"><span>OmniRoute Total / 10m</span><strong id="telOmReq">-- / --</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards" aria-label="Provider and Login Cards">
+    <article class="card glass">
+      <div class="card-head">
+        <div>
+          <h2>1. Gemini Web / Neon (Primary)</h2>
+          <small>127.0.0.1:8083 · gemini-web2api-go</small>
+        </div>
+        <span id="gwPill" class="pill">--</span>
+      </div>
+      <div class="metrics">
+        <div class="metric"><label>Active Cookies</label><div id="gwCookies">--</div></div>
+        <div class="metric"><label>Available Models</label><div id="gwModels">--</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="postAction('/api/login/gemini-web/open', 'Open Google Login', 'gwMsg')">1. Open Google Login</button>
+        <button onclick="postAction('/api/login/gemini-web/capture', 'Save Session & Connect', 'gwMsg')">2. Save Session &amp; Connect</button>
+        <a class="btn" href="[http://127.0.0.1:8083](http://127.0.0.1:8083)" target="_blank" rel="noopener">Open Admin UI</a>
+        <button onclick="copySecret('/api/secrets/gemini-admin-token', 'Gemini Admin Token')">Copy Admin Token</button>
+      </div>
+      <div id="gwMsg" class="box">Ready. Use Secondary Account B when logging in.</div>
+    </article>
+
+    <article class="card glass">
+      <div class="card-head">
+        <div>
+          <h2>2. AI Studio Web (Secondary)</h2>
+          <small>127.0.0.1:2048 · AIStudio2API</small>
+        </div>
+        <span id="aiPill" class="pill">--</span>
+      </div>
+      <div class="metrics">
+        <div class="metric"><label>Available Models</label><div id="aiModels">--</div></div>
+        <div class="metric"><label>FIRST_EVENT_TIMEOUT</label><div id="aiTimeout">--</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="postAction('/api/login/aistudio', 'Connect AI Studio', 'aiLog')">Connect Google Account (AI Studio)</button>
+      </div>
+      <div id="aiLog" class="box">Waiting for status telemetry...</div>
+    </article>
+
+    <article class="card glass">
+      <div class="card-head">
+        <div>
+          <h2>3. OmniRoute brain-combo &amp; MCP</h2>
+          <small>127.0.0.1:20128 · Orchestrator &amp; Bridge</small>
+        </div>
+        <span id="omPill" class="pill">--</span>
+      </div>
+      <div class="metrics">
+        <div class="metric" style="grid-column:span 2"><label>Active Routing Chain</label><div id="omChain">--</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="postAction('/api/test-brain', 'Test Brain', 'brainOutput')">Test Brain Now</button>
+      </div>
+      <div id="brainOutput" class="box">Click "Test Brain Now" to run a live completion check.</div>
+    </article>
+  </section>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var toastTimer = null;
+
+  function toast(msg, isErr) {
+    var t = el('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast'; }, 3200);
+  }
+
+  function setPill(id, kind, text) {
+    var n = el(id);
+    if (!n) return;
+    n.className = 'pill' + (kind ? ' ' + kind : '');
+    n.textContent = text;
+  }
+
+  function setChip(id, ok, text) {
+    var n = el(id);
+    if (!n) return;
+    n.className = 'chip ' + (ok ? 'ok' : 'err');
+    if (text) n.textContent = text;
+  }
+
+  function isUp(obj) {
+    if (!obj) return false;
+    return Boolean(obj.up || obj.ok || obj.running || obj.healthy || obj.online || obj.status === 'ok' || obj.status === 'online' || obj.status === 'ready');
+  }
+
+  function pick(val, fallback) {
+    return (val === undefined || val === null || val === '') ? fallback : val;
+  }
+
+  function formatOut(data, text) {
+    if (typeof data === 'string') return data;
+    if (data && typeof data === 'object') {
+      if (data.message || data.output || data.reply || data.error) {
+        return [data.message, data.output, data.reply, data.error].filter(Boolean).join('\\n');
+      }
+      return JSON.stringify(data, null, 2);
+    }
+    return text || 'Done.';
+  }
+
+  async function req(url, method) {
+    var res = await fetch(url, { method: method || 'GET', headers: { 'Accept': 'application/json' } });
+    var txt = await res.text();
+    var json = null;
+    try { json = JSON.parse(txt); } catch (e) {}
+    return { ok: res.ok, status: res.status, data: json, text: txt };
+  }
+
+  window.copySecret = async function (endpoint, label) {
+    try {
+      var r = await req(endpoint, 'GET');
+      var val = r.data && r.data.value;
+      if (!r.ok || !val) {
+        toast(label + ' unavailable (' + r.status + ')', true);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(val);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      toast('Copied ' + label + ' to clipboard');
+    } catch (e) {
+      toast('Copy failed: ' + (e && e.message ? e.message : e), true);
+    }
+  };
+
+  window.postAction = async function (endpoint, label, boxId) {
+    var box = boxId ? el(boxId) : null;
+    if (box) box.textContent = label + '...';
+    try {
+      var r = await req(endpoint, 'POST');
+      var msg = formatOut(r.data, r.text);
+      if (box) box.textContent = msg;
+      toast(r.ok ? (label + ' succeeded') : (label + ' failed (' + r.status + ')'), !r.ok);
+      refreshStatus(true);
+    } catch (e) {
+      var errMsg = label + ' error: ' + (e && e.message ? e.message : e);
+      if (box) box.textContent = errMsg;
+      toast(errMsg, true);
+    }
+  };
+
+  window.stopAll = async function () {
+    if (!confirm('Stop OmniRoute, Gemini Web, AI Studio, and Control Panel?')) return;
+    toast('Stopping local Brain stack...');
+    try {
+      var r = await req('/api/stop-all', 'POST');
+      toast(r.ok ? 'Stop signal sent' : 'Stop failed (' + r.status + ')', !r.ok);
+    } catch (e) {
+      toast('Control Panel stopped or unreachable');
+    }
+  };
+
+  window.refreshStatus = async function (fresh) {
+    var btn = el('btnRefresh');
+    if (btn) btn.disabled = true;
+    try {
+      var r = await req(fresh ? '/api/status?fresh=1' : '/api/status', 'GET');
+      if (!r.ok || !r.data) throw new Error('HTTP ' + r.status);
+      render(r.data);
+    } catch (e) {
+      setPill('overallPill', 'err', 'Offline / Error');
+      toast('Status check failed: ' + (e && e.message ? e.message : e), true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  function render(d) {
+    var s = d.services || {};
+    var om = d.omniroute || s.omniroute || {};
+    var gw = d.geminiWeb || d.gemini || s.geminiWeb || s.gemini || {};
+    var ai = d.aistudio || d.aiStudio || s.aistudio || s.aiStudio || {};
+    var mcp = d.mcp || d.mcpBridge || d.bridge || {};
+    var combo = d.combo || d.brainCombo || om.combo || {};
+    var tel = d.telemetry || d.quota || {};
+
+    var omUp = isUp(om), gwUp = isUp(gw), aiUp = isUp(ai);
+    var gwCookies = pick(gw.cookieCount !== undefined ? gw.cookieCount : (gw.cookies !== undefined ? gw.cookies : (Array.isArray(gw.accounts) ? gw.accounts.length : null)), 0);
+    var gwModels = pick(gw.modelCount !== undefined ? gw.modelCount : (Array.isArray(gw.models) ? gw.models.length : gw.models), 0);
+    var aiModels = pick(ai.modelCount !== undefined ? ai.modelCount : (Array.isArray(ai.models) ? ai.models.length : ai.models), 0);
+    var aiTimeout = pick(ai.firstEventTimeout || ai.FIRST_EVENT_TIMEOUT || (ai.config && ai.config.FIRST_EVENT_TIMEOUT), 15);
+    var aiAuth = Boolean(ai.authenticated || ai.hasAuth || ai.auth || ai.loggedIn || Number(aiModels) > 0);
+    var gwAuth = Boolean(gw.authenticated || gw.hasCookies || Number(gwCookies) > 0);
+    var omTel = tel.omniroute && typeof tel.omniroute === 'object' ? tel.omniroute : {};
+    var comboChain = Array.isArray(omTel.brainComboChain) && omTel.brainComboChain.length > 0
+      ? omTel.brainComboChain
+      : (Array.isArray(d.brainComboModels) && d.brainComboModels.length > 0
+          ? d.brainComboModels
+          : (Array.isArray(combo.models) ? combo.models : []));
+    var comboOk = Boolean(combo.ready || combo.ok || combo.exists || comboChain.length > 0);
+    var mcpOk = Boolean(mcp.ready || mcp.ok || mcp.exists || mcp.synced || d.mcpBridgeReady);
+
+    var allUp = omUp && gwUp && aiUp;
+    var ready = allUp && (gwAuth || aiAuth) && comboOk && mcpOk;
+    setPill('overallPill', ready ? 'ok' : (omUp ? 'warn' : 'err'), ready ? 'Brain Ready' : (omUp ? 'Needs Setup' : 'Stack Stopped'));
+
+    setPill('step1Pill', allUp ? 'ok' : 'warn', allUp ? '3/3 Up' : 'Partial');
+    setChip('chipOm', omUp, 'OmniRoute :20128 ' + (omUp ? 'OK' : 'DOWN'));
+    setChip('chipGw', gwUp, 'Gemini Web :8083 ' + (gwUp ? 'OK' : 'DOWN'));
+    setChip('chipAi', aiUp, 'AIStudio :2048 ' + (aiUp ? 'OK' : 'DOWN'));
+
+    setPill('step2Pill', (gwAuth && aiAuth) ? 'ok' : ((gwAuth || aiAuth) ? 'warn' : 'err'), (gwAuth && aiAuth) ? 'Connected' : ((gwAuth || aiAuth) ? '1/2 Connected' : 'Not Connected'));
+    setChip('chipGwAuth', gwAuth, 'Gemini Web: ' + (gwAuth ? 'Connected' : 'Login Required'));
+    setChip('chipAiAuth', aiAuth, 'AI Studio: ' + (aiAuth ? 'Connected' : 'Login Required'));
+
+    setPill('step3Pill', (comboOk && mcpOk) ? 'ok' : 'warn', (comboOk && mcpOk) ? 'Verified' : 'Pending');
+    setChip('chipCombo', comboOk, 'brain-combo: ' + (comboOk ? 'Ready' : 'Not Synced'));
+    setChip('chipMcp', mcpOk, 'mcp-bridge.json: ' + (mcpOk ? 'Synced' : 'Missing'));
+
+    setPill('cacheBadge', d.cached ? 'info' : 'ok', d.cached ? 'CACHED' : 'FRESH');
+    el('latencyBadge').textContent = 'latency: ' + pick(d.latencyMs, '--') + ' ms';
+    el('generatedBadge').textContent = 'updated: ' + (d.generatedAt ? new Date(d.generatedAt).toLocaleTimeString() : '--');
+
+    var chain = comboChain.length > 0 ? comboChain : (combo.chain || d.routingOrder || tel.routingOrder || ['gemini-4-neon-thinking', 'gemini-4-hydrogen']);
+    var chainArr = Array.isArray(chain) ? chain : String(chain).split('->');
+    el('routeP1').textContent = pick(chainArr[0], 'gemini-4-neon-thinking');
+    el('routeP2').textContent = pick(chainArr[1], 'gemini-4-hydrogen');
+    el('routeThink').textContent = Array.isArray(omTel.brainThinkChain) && omTel.brainThinkChain.length > 0 ? omTel.brainThinkChain.join(' -> ') : '--';
+    el('routeCode').textContent = Array.isArray(omTel.brainCodeChain) && omTel.brainCodeChain.length > 0 ? omTel.brainCodeChain.join(' -> ') : '--';
+    el('telMcp').textContent = mcpOk ? 'Synced' : 'Missing';
+
+    var gwTel = tel.geminiWeb && typeof tel.geminiWeb === 'object' ? tel.geminiWeb : {};
+    var gwRate = gwTel.rateLimit || gw.usage || {};
+    var gwStats = gwTel.stats || gw.stats || {};
+    el('telGwRate').textContent = pick(gwRate.rpm, 0) + ' / ' + pick(gwRate.rph, 0);
+    el('telGw24h').textContent = String(pick(gwStats.totalRequests !== undefined ? gwStats.totalRequests : gwStats.last24h, 0));
+    el('telGwCounts').textContent = gwCookies + ' / ' + gwModels;
+
+    var omStats = om.stats || om.usage || tel.omniroute || {};
+    el('telAiHealth').textContent = (aiAuth ? 'Auth OK' : 'No Auth') + ' · ' + (aiUp ? 'Healthy' : 'Down');
+    el('telAiTimeout').textContent = aiTimeout + ' s';
+    el('telOmReq').textContent = pick(omStats.totalRequests, 0) + ' / ' + pick(omStats.last10Minutes, 0);
+
+    setPill('gwPill', gwUp ? (gwAuth ? 'ok' : 'warn') : 'err', gwUp ? (gwAuth ? 'Online' : 'No Session') : 'Offline');
+    el('gwCookies').textContent = String(gwCookies);
+    el('gwModels').textContent = String(gwModels);
+    if (gw.message) el('gwMsg').textContent = gw.message;
+
+    setPill('aiPill', aiUp ? (aiAuth ? 'ok' : 'warn') : 'err', aiUp ? (aiAuth ? 'Online' : 'Auth Needed') : 'Offline');
+    el('aiModels').textContent = String(aiModels);
+    el('aiTimeout').textContent = aiTimeout + 's';
+    var aiLogs = ai.logs || ai.recentLogs || ai.log;
+    if (aiLogs) el('aiLog').textContent = Array.isArray(aiLogs) ? aiLogs.join('\\n') : String(aiLogs);
+
+    setPill('omPill', omUp ? (comboOk && mcpOk ? 'ok' : 'warn') : 'err', omUp ? (comboOk && mcpOk ? 'Ready' : 'Sync Needed') : 'Offline');
+    el('omChain').textContent = chainArr.join(' -> ');
+  }
+
+  refreshStatus(false);
+  setInterval(function () { if (!document.hidden) refreshStatus(false); }, 6000);
+})();
+</script>
+</body>
+</html>`;
+}
