@@ -157,8 +157,7 @@ try {
             $env:npm_config_cache = $npmCacheDir
             $env:TEMP = $tmpRuntimeDir
             $env:TMP = $tmpRuntimeDir
-            $npmExe = $npmCmd.Source
-            & $npmExe install --prefix $omnirouteDir --no-audit --no-fund omniroute@3.8.54
+            & cmd.exe /c "npm install --prefix `"$omnirouteDir`" --no-audit --no-fund omniroute@3.8.54"
             if ($LASTEXITCODE -ne 0) {
                 throw "npm install omniroute@3.8.54 failed with exit code $LASTEXITCODE."
             }
