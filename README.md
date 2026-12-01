@@ -13,12 +13,13 @@ A local-first, web-first AI orchestration stack for **Antigravity IDE** ([`evine
 
 ## Architecture
 
+- **Cross-Platform Runtime (`scripts/lib/platform.ts`, `scripts/setup.ts`)**: Shared OS-aware process, path, and binary resolution helpers powering portable setup and service management across Windows, Linux, and macOS.
 - **Control Panel (`[http://127.0.0.1:20129](http://127.0.0.1:20129)`)**: Guided 1–2–3 onboarding, live service health, quota/routing telemetry (`GET /api/status` with TTL cache), and zero-config MCP key provisioning (`.omniroute-data/mcp-bridge.json`).
-- **OmniRoute (`[http://127.0.0.1:20128](http://127.0.0.1:20128)`)**: Priority failover router managing `brain-think`, `brain-code`, and `brain-combo` across:
+- **OmniRoute (`[http://127.0.0.1:20128](http://127.0.0.1:20128)`)**: Dual-combo priority failover router managing `brain-think` (planning/review via Gemini Web primary) and `brain-code` (fast coding via AI Studio primary with Gemini Web fallback), alongside `brain-combo`, across:
   1. **Gemini Web (`gemini-web2api-go`)** (`127.0.0.1:8083`, `gemini-4-neon-thinking`)
   2. **AIStudio2API** (`127.0.0.1:2048`, `gemini-4-hydrogen`, `FIRST_EVENT_TIMEOUT=15`)
   3. **Antigravity IDE** (last-resort fallback when both external quotas are depleted)
-- **MCP Server (`scripts/brain-mcp.ts`)**: Exposes `check_brain_status`, `consult_brain`, and `consult_brain_apply` over stdio with streaming SSE, 5s MCP progress heartbeats, path-safe direct-to-disk writes, surgical `===PATCH:===` diffs, automatic `.orchestrator/history/backups/` snapshots, and `verifyCmd` auto-repair.
+- **MCP Server (`scripts/brain-mcp.ts`)**: Exposes `check_brain_status`, `consult_brain`, and `consult_brain_apply` over stdio with streaming SSE, 5s MCP progress heartbeats, path-safe direct-to-disk writes, surgical `===PATCH:===` diffs, automatic `.orchestrator/history/backups/` snapshots, and `verifyCmd` auto-repair inside `consult_brain_apply`.
 
 ## Autonomous Orchestration: Two Workflows
 
@@ -42,20 +43,28 @@ The headless runner maintains file-backed memory in `.orchestrator/` (`MEMORY.md
 
 ## Prerequisites
 
-- **Windows 10/11** with **PowerShell** (`powershell` or `pwsh`)
+- **OS**: Windows 10/11, Linux, or macOS
 - **Bun** (`>= 1.1`) and **Node.js** (`>= 20`)
 - Local binaries placed under `tools/` (gitignored):
   - `tools/omniroute/` (`omniroute`)
-  - `tools/aistudio2api/aistudio2api.exe`
-  - `tools/gemini-web2api/gemini-web2api-go.exe`
+  - `tools/aistudio2api/` (`aistudio2api.exe` on Windows, `aistudio2api` on Linux/macOS)
+  - `tools/gemini-web2api/` (`gemini-web2api-go.exe` on Windows, `gemini-web2api-go` on Linux/macOS)
 
 ## One-Click / One-Command Quick Start
 
-1. Double-click **`setup.bat`** (or run in PowerShell):
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
-   ```
-   This checks prerequisites, initializes `.orchestrator/`, registers `brain-orchestrator` in `%USERPROFILE%\.gemini\config\mcp_config.json` (non-destructively with backup), syncs the global `/brain-orchestrator` skill, and launches the stack.
+1. **Run setup for your platform** (checks prerequisites via `scripts/setup.ts` + `scripts/lib/platform.ts`, initializes `.orchestrator/`, registers `brain-orchestrator` in `~/.gemini/config/mcp_config.json` non-destructively with backup, syncs the global `/brain-orchestrator` skill, and launches the stack):
+   - **Windows**: Double-click `setup.bat` (or run `powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1`), and use `start.bat` / `stop.bat` to start or stop the stack.
+   - **Linux / macOS**:
+     ```bash
+     chmod +x setup.sh && ./setup.sh
+     ```
+   - **Universal (Bun — Windows, Linux, or macOS)**:
+     ```bash
+     bun run setup   # Full cross-platform setup
+     bun run start   # Start control panel & stack
+     bun run status  # Check live service & routing status
+     bun run stop    # Cleanly stop all services
+     ```
 2. Open **`[http://127.0.0.1:20129](http://127.0.0.1:20129)`** and follow the **1–2–3 Guided Setup** to connect your **Secondary Google Account B** for Gemini Web and AI Studio.
 3. Start orchestrating:
    - **Headless (0% IDE quota)**: Run `bun run scripts/brain-runner.ts --goal "..." --verify "..."`.

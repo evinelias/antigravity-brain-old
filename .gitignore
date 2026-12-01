@@ -30,3 +30,11 @@ dist/
 .omniroute-data/
 .aistudio2api-data/
 .gemini-web2api-data/
+
+# Runtime Logs, PIDs & OS Metadata
+*.pid
+*.log
+logs/
+tmp/
+.DS_Store
+Thumbs.db

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from "node:path";
 import crypto from "node:crypto";
 import { renderControlPanelHtml } from "./control-panel-ui.ts";
+import { findChromePath, nodeBin, resolveProviderBinary, stopPid } from "./lib/platform.ts";
 
 const WORKSPACE_ROOT = process.cwd();
 const TMP_RUNTIME = path.join(WORKSPACE_ROOT, ".tmp-runtime");
@@ -165,11 +166,12 @@ async function startService(
 
 async function ensureOmnirouteRunning() {
   if (await isPortListening(OMNIROUTE_PORT)) return;
-  const localBin = path.join(WORKSPACE_ROOT, "tools", "omniroute", "node_modules", ".bin", "omniroute.cmd");
-  const bin = existsSync(localBin) ? localBin : "omniroute";
+  const localBin = path.join(WORKSPACE_ROOT, "tools", "omniroute", "node_modules", ".bin", nodeBin("omniroute"));
+  const bin = existsSync(localBin) ? localBin : nodeBin("omniroute");
+  const cmd = process.platform === "win32" ? ["cmd.exe", "/c", bin, "--no-open"] : [bin, "--no-open"];
   await startService(
     "omniroute",
-    ["cmd.exe", "/c", bin, "--no-open"],
+    cmd,
     WORKSPACE_ROOT,
     {
       DATA_DIR: OMNIROUTE_DATA,
@@ -183,7 +185,7 @@ async function ensureOmnirouteRunning() {
 
 async function ensureGeminiWebRunning() {
   if (await isPortListening(GEMINI_WEB_PORT)) return;
-  const exe = path.join(WORKSPACE_ROOT, "tools", "gemini-web2api", "gemini-web2api-go.exe");
+  const exe = resolveProviderBinary(WORKSPACE_ROOT, "gemini-web2api", "gemini-web2api-go");
   if (!existsSync(exe) || !existsSync(GEMINI_WEB_CONFIG)) return;
   await startService("geminiWeb2api", [exe, "-config", "config.json"], GEMINI_WEB_DATA, {}, "gemini-web2api");
 }
@@ -223,7 +225,7 @@ async function ensureAistudioRunning(force = false) {
   if (!force && !hasAistudioAuth()) return;
   if (await isPortListening(AISTUDIO_PORT)) return;
   ensureAistudioEnv();
-  const exe = path.join(WORKSPACE_ROOT, "tools", "aistudio2api", "aistudio2api.exe");
+  const exe = resolveProviderBinary(WORKSPACE_ROOT, "aistudio2api", "aistudio2api");
   if (!existsSync(exe)) return;
   const aistudioEnv = parseEnvFile(AISTUDIO_ENV);
   await startService(
@@ -531,14 +533,7 @@ async function syncBrainCombo(): Promise<{ ok: boolean; models: string[]; messag
 }
 
 function findWindowsBrowser(): string | null {
-  const candidates = [
-    path.join(process.env["ProgramFiles"] || "C:\\Program Files", "Google\\Chrome\\Application\\chrome.exe"),
-    path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Google\\Chrome\\Application\\chrome.exe"),
-    path.join(process.env["LOCALAPPDATA"] || "", "Google\\Chrome\\Application\\chrome.exe"),
-    path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Microsoft\\Edge\\Application\\msedge.exe"),
-    path.join(process.env["ProgramFiles"] || "C:\\Program Files", "Microsoft\\Edge\\Application\\msedge.exe"),
-  ];
-  return candidates.find((p) => p && existsSync(p)) || null;
+  return findChromePath();
 }
 
 async function captureCdpCookies(): Promise<Array<{ name: string; value: string; domain: string }>> {
@@ -586,16 +581,12 @@ async function stopAllManaged() {
   const pids = loadPids();
   for (const pid of Object.values(pids)) {
     if (typeof pid === "number" && pid > 0) {
-      try {
-        Bun.spawnSync(["taskkill", "/PID", String(pid), "/T", "/F"], { stdout: "ignore", stderr: "ignore" });
-      } catch {
-        // ignore
-      }
+      stopPid(pid);
     }
   }
   for (const [key, proc] of managedProcs.entries()) {
     try {
-      Bun.spawnSync(["taskkill", "/PID", String(proc.pid), "/T", "/F"], { stdout: "ignore", stderr: "ignore" });
+      stopPid(proc.pid);
       proc.kill();
     } catch {
       // ignore
