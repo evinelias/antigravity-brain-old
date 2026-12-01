@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getGeminiConfigDir, nodeBin, openUrl } from "./lib/platform.ts";
+import { exeName, getGeminiConfigDir, nodeBin, openUrl, resolveProviderBinary } from "./lib/platform.ts";
 
 interface CliOptions {
   dryRun: boolean;
@@ -223,15 +223,7 @@ async function ensureProviderBinaries(repoRoot: string, dryRun: boolean): Promis
     const archivePath = path.join(tmpDir, asset.name);
     await downloadToFile(asset.browser_download_url, archivePath);
     try {
-      const extractCmd =
-        process.platform === "win32"
-          ? [
-              "powershell",
-              "-NoProfile",
-              "-Command",
-              `Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${targetDir.replace(/'/g, "''")}' -Force`,
-            ]
-          : ["tar", "-xzf", archivePath, "-C", targetDir];
+      const extractCmd = ["tar", "-xf", archivePath, "-C", targetDir];
       const extractRes = Bun.spawnSync(extractCmd, {
         stdin: "ignore",
         stdout: "inherit",
@@ -243,13 +235,27 @@ async function ensureProviderBinaries(repoRoot: string, dryRun: boolean): Promis
     } finally {
       fs.rmSync(archivePath, { force: true });
     }
-    if (process.platform !== "win32") {
-      const installedBin = resolveProviderBinary(repoRoot, "aistudio2api", "aistudio2api");
-      if (installedBin) {
-        fs.chmodSync(installedBin, 0o755);
-      }
+    const expectedBin = path.join(targetDir, exeName("aistudio2api"));
+    if (!fs.existsSync(expectedBin)) {
+      const findNested = (dir: string): string | null => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            const hit = findNested(full);
+            if (hit) return hit;
+          } else if (entry.name.toLowerCase() === exeName("aistudio2api").toLowerCase()) {
+            return full;
+          }
+        }
+        return null;
+      };
+      const nested = findNested(targetDir);
+      if (nested) fs.renameSync(nested, expectedBin);
     }
-    logStep("providers", `Extracted ${asset.name} -> ${targetDir}`);
+    if (process.platform !== "win32" && fs.existsSync(expectedBin)) {
+      fs.chmodSync(expectedBin, 0o755);
+    }
+    logStep("providers", `Installed ${asset.name} -> ${expectedBin}`);
   }
 }
 
