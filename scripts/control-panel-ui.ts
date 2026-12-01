@@ -224,8 +224,6 @@ export function renderControlPanelHtml(): string {
       <div class="btn-row">
         <button class="btn-primary" onclick="postAction('/api/login/gemini-web/open', 'Open Google Login', 'gwMsg')">1. Open Google Login</button>
         <button onclick="postAction('/api/login/gemini-web/capture', 'Save Session & Connect', 'gwMsg')">2. Save Session &amp; Connect</button>
-        <a class="btn" href="[http://127.0.0.1:8083](http://127.0.0.1:8083)" target="_blank" rel="noopener">Open Admin UI</a>
-        <button onclick="copySecret('/api/secrets/gemini-admin-token', 'Gemini Admin Token')">Copy Admin Token</button>
       </div>
       <div id="gwMsg" class="box">Ready. Use Secondary Account B when logging in.</div>
     </article>
