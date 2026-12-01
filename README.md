@@ -2,6 +2,20 @@
 
 A local-first, web-first AI orchestration stack for **Antigravity IDE** ([`evinelias/antigravity-brain`](https://github.com/evinelias/antigravity-brain)). It pools external web quotas behind **OmniRoute** (`127.0.0.1:20128`), splits planning and coding across specialized models, and runs autonomous build-and-verify loops—keeping your Antigravity IDE quota near **0%**.
 
+## One-Line Install (Copy & Run)
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/evinelias/antigravity-brain/main/install.ps1 | iex
+```
+
+**macOS / Linux (Bash):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/evinelias/antigravity-brain/main/install.sh | bash
+```
+
+> Installs to `~/antigravity-brain` by default (override with `ANTIGRAVITY_BRAIN_DIR`), automatically installs Bun if missing, clones or updates the repo, runs `bun install`, and launches setup.
+
 ## Key Highlights
 
 - **3-Tier Quota Pooling**: Clubs **Gemini Web** (`127.0.0.1:8083`) + **AI Studio** (`127.0.0.1:2048`) + **Antigravity IDE** (last-resort fallback) together behind **OmniRoute** (`127.0.0.1:20128`) so routine planning, generation, and patching consume external web quotas first while your IDE quota stays near **0%**.
