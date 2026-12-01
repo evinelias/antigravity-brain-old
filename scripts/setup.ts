@@ -115,6 +115,144 @@ function installOmniRoute(repoRoot: string, tmpRuntimeDir: string, dryRun: boole
   logStep("omniroute", "Installed omniroute@3.8.54 successfully.");
 }
 
+interface GitHubReleaseAsset {
+  name: string;
+  browser_download_url: string;
+}
+
+function resolveProviderBinary(repoRoot: string, dirName: string, baseName: string): string | null {
+  const exeName = process.platform === "win32" ? `${baseName}.exe` : baseName;
+  const candidate = path.join(repoRoot, "tools", dirName, exeName);
+  return fs.existsSync(candidate) ? candidate : null;
+}
+
+async function fetchLatestReleaseAssets(repo: string): Promise<GitHubReleaseAsset[]> {
+  const url = `https://api.github.com/repos/${repo}/releases/latest`;
+  const res = await fetch(url, {
+    headers: {
+      "User-Agent": "omniroute-brain-setup",
+      Accept: "application/vnd.github+json",
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`GitHub release lookup failed for ${repo} (${res.status} ${res.statusText})`);
+  }
+  const data = (await res.json()) as { assets?: GitHubReleaseAsset[] };
+  return Array.isArray(data.assets) ? data.assets : [];
+}
+
+async function downloadToFile(url: string, destPath: string): Promise<void> {
+  const res = await fetch(url, {
+    headers: { "User-Agent": "omniroute-brain-setup" },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to download ${url} (${res.status} ${res.statusText})`);
+  }
+  const buf = await res.arrayBuffer();
+  fs.writeFileSync(destPath, Buffer.from(buf));
+}
+
+async function ensureProviderBinaries(repoRoot: string, dryRun: boolean): Promise<void> {
+  const osPart = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "darwin" : "linux";
+  const archPart = process.arch === "x64" ? "amd64" : process.arch === "arm64" ? "arm64" : process.arch;
+
+  const geminiExe = process.platform === "win32" ? "gemini-web2api-go.exe" : "gemini-web2api-go";
+  const existingGemini = resolveProviderBinary(repoRoot, "gemini-web2api", "gemini-web2api-go");
+  if (existingGemini) {
+    logStep("providers", `gemini-web2api-go found at ${existingGemini}`);
+  } else if (dryRun) {
+    logStep(
+      "dry-run",
+      `Would fetch latest zexadev/gemini-web2api-go (${osPart}/${archPart}) to ${path.join(repoRoot, "tools", "gemini-web2api", geminiExe)}`
+    );
+  } else {
+    logStep("providers", `Downloading zexadev/gemini-web2api-go (${osPart}/${archPart})...`);
+    const assets = await fetchLatestReleaseAssets("zexadev/gemini-web2api-go");
+    const asset =
+      assets.find((a) => {
+        const lower = a.name.toLowerCase();
+        return (
+          lower.includes(osPart) &&
+          lower.includes(archPart) &&
+          (process.platform === "win32" ? lower.endsWith(".exe") : !lower.endsWith(".exe"))
+        );
+      }) ??
+      assets.find((a) => {
+        const lower = a.name.toLowerCase();
+        return lower.includes(osPart) && lower.includes(archPart);
+      });
+    if (!asset) {
+      throw new Error(`No matching release asset in zexadev/gemini-web2api-go for ${osPart}/${archPart}`);
+    }
+    const targetDir = path.join(repoRoot, "tools", "gemini-web2api");
+    ensureDir(targetDir, false);
+    const destPath = path.join(targetDir, geminiExe);
+    await downloadToFile(asset.browser_download_url, destPath);
+    if (process.platform !== "win32") {
+      fs.chmodSync(destPath, 0o755);
+    }
+    logStep("providers", `Installed ${asset.name} -> ${destPath}`);
+  }
+
+  const existingAiStudio = resolveProviderBinary(repoRoot, "aistudio2api", "aistudio2api");
+  if (existingAiStudio) {
+    logStep("providers", `aistudio2api found at ${existingAiStudio}`);
+  } else if (dryRun) {
+    logStep(
+      "dry-run",
+      `Would fetch latest Mag1cFall/AIStudio2API (${osPart}/${archPart}) into ${path.join(repoRoot, "tools", "aistudio2api")}`
+    );
+  } else {
+    logStep("providers", `Downloading Mag1cFall/AIStudio2API (${osPart}/${archPart})...`);
+    const assets = await fetchLatestReleaseAssets("Mag1cFall/AIStudio2API");
+    const asset =
+      assets.find((a) => {
+        const lower = a.name.toLowerCase();
+        return lower.includes(osPart) && lower.includes(archPart);
+      }) ??
+      (process.platform === "win32"
+        ? assets.find((a) => a.name.toLowerCase().includes("windows-amd64.zip"))
+        : undefined);
+    if (!asset) {
+      throw new Error(`No matching release asset in Mag1cFall/AIStudio2API for ${osPart}/${archPart}`);
+    }
+    const tmpDir = path.join(repoRoot, ".tmp-runtime");
+    const targetDir = path.join(repoRoot, "tools", "aistudio2api");
+    ensureDir(tmpDir, false);
+    ensureDir(targetDir, false);
+    const archivePath = path.join(tmpDir, asset.name);
+    await downloadToFile(asset.browser_download_url, archivePath);
+    try {
+      const extractCmd =
+        process.platform === "win32"
+          ? [
+              "powershell",
+              "-NoProfile",
+              "-Command",
+              `Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${targetDir.replace(/'/g, "''")}' -Force`,
+            ]
+          : ["tar", "-xzf", archivePath, "-C", targetDir];
+      const extractRes = Bun.spawnSync(extractCmd, {
+        stdin: "ignore",
+        stdout: "inherit",
+        stderr: "inherit",
+      });
+      if (extractRes.exitCode !== 0) {
+        throw new Error(`Failed to extract ${asset.name} (exit code ${extractRes.exitCode})`);
+      }
+    } finally {
+      fs.rmSync(archivePath, { force: true });
+    }
+    if (process.platform !== "win32") {
+      const installedBin = resolveProviderBinary(repoRoot, "aistudio2api", "aistudio2api");
+      if (installedBin) {
+        fs.chmodSync(installedBin, 0o755);
+      }
+    }
+    logStep("providers", `Extracted ${asset.name} -> ${targetDir}`);
+  }
+}
+
 function ensureOrchestratorWorkspace(repoRoot: string, dryRun: boolean): void {
   const orchDir = path.join(repoRoot, ".orchestrator");
   const historyDir = path.join(orchDir, "history");
@@ -229,7 +367,7 @@ function startControlPanel(repoRoot: string): void {
   openUrl("http://127.0.0.1:20129");
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   const repoRoot = path.resolve(import.meta.dir, "..");
   const tmpRuntimeDir = path.join(repoRoot, ".tmp-runtime");
@@ -256,6 +394,7 @@ function main(): void {
 
   ensureDir(tmpRuntimeDir, options.dryRun);
   installOmniRoute(repoRoot, tmpRuntimeDir, options.dryRun);
+  await ensureProviderBinaries(repoRoot, options.dryRun);
   ensureOrchestratorWorkspace(repoRoot, options.dryRun);
   upsertMcpConfig(repoRoot, geminiConfigDir, tmpRuntimeDir, options.dryRun);
   syncSkillFile(repoRoot, geminiConfigDir, options.dryRun);
@@ -274,10 +413,8 @@ function main(): void {
   logStep("done", "Setup complete.");
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error) => {
   const msg = error instanceof Error ? error.message : String(error);
   console.error(`[setup][error] ${msg}`);
   process.exit(1);
-}
+});

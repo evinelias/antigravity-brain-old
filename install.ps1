@@ -149,16 +149,10 @@ try {
         exit 1
     }
 
-    $SetupScript = Join-Path $InstallDir "setup.ps1"
-    if (-not (Test-Path $SetupScript)) {
-        Write-Fail "Setup script not found at '$SetupScript'."
-        exit 1
-    }
-
-    Write-Step "Running setup.ps1..."
-    & $SetupScript
+    Write-Step "Running universal setup (bun run setup)..."
+    & bun run setup
     if ($LASTEXITCODE -ne 0) {
-        Write-Fail "setup.ps1 failed (exit code $LASTEXITCODE)."
+        Write-Fail "bun run setup failed (exit code $LASTEXITCODE)."
         exit 1
     }
 
