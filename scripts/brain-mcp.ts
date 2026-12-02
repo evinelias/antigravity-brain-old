@@ -966,8 +966,8 @@ server.registerTool(
 
     const parsed = parseFileBlocks(rawResponse);
     const parsedPatches = parsePatchBlocks(rawResponse);
-    const parsedStatus = parseOrchestratorStatus(rawResponse);
-    const guardrail = evaluateStopGuardrail(parsedStatus, turn, maxTurns);
+    let parsedStatus = parseOrchestratorStatus(rawResponse);
+    let guardrail = evaluateStopGuardrail(parsedStatus, turn, maxTurns);
 
     if (parsed.unclosedPath || parsedPatches.unclosedPath) {
       const badPath = parsed.unclosedPath || parsedPatches.unclosedPath;
@@ -1017,34 +1017,61 @@ server.registerTool(
           break;
         }
         verifyStatus = "FAIL";
-        verifyOutput = ((res.stderr || "") + "\n" + (res.stdout || "")).trim().slice(-800);
+        verifyOutput = ((res.stderr || "") + "\n" + (res.stdout || "")).trim().slice(-1200);
         if (attempt < maxRepairs) {
           repairAttempts += 1;
           try {
+            const repairFiles = Array.from(new Set([...applied.map((f) => f.path), ...(targetFiles || [])]));
+            const fileSnapshots: string[] = [];
+            for (const rel of repairFiles) {
+              try {
+                const safe = resolveSafeTargetPath(targetRoot, rel);
+                if (existsSync(safe)) {
+                  const text = readFileSync(safe, "utf8").slice(0, 40_000);
+                  fileSnapshots.push(`## CURRENT FILE: ${rel}\n${text}`);
+                }
+              } catch { /* ignore */ }
+            }
+            const repairPrompt = [
+              `The previous edit failed verification (${verifyCmd}):`,
+              verifyOutput,
+              ...fileSnapshots,
+              "Fix the issue using ===PATCH:=== or ===FILE:=== blocks.",
+            ].join("\n\n");
+
             const repairStream = await streamOmniRouteCompletion({
               baseUrl,
               apiKey: rawKey,
               model: targetModel,
               messages: [
                 { role: "system", content: APPLY_SYSTEM_PROMPT },
-                {
-                  role: "user",
-                  content: `The previous edit failed verification (${verifyCmd}):\n${verifyOutput}\n\nFix the issue using ===PATCH:=== or ===FILE:=== blocks.`,
-                },
+                { role: "user", content: repairPrompt },
               ],
               timeoutMs,
               extra: extra as McpExtraContext,
             });
+            parsedStatus = parseOrchestratorStatus(repairStream.text);
+            guardrail = evaluateStopGuardrail(parsedStatus, turn, maxTurns);
             const rf = parseFileBlocks(repairStream.text);
             const rp = parsePatchBlocks(repairStream.text);
             if (!rf.unclosedPath && !rp.unclosedPath) {
               applyFileBlocks(targetRoot, rf.blocks, { allowlist: targetFiles, timestamp: `${stamp}-r${repairAttempts}` });
               applyPatchBlocks(targetRoot, rp.patches, { allowlist: targetFiles, timestamp: `${stamp}-r${repairAttempts}` });
             }
+            if (parsedStatus === "NEED_HUMAN") break;
           } catch {
             break;
           }
         }
+      }
+      if (verifyStatus === "FAIL") {
+        parsedStatus = "NEED_HUMAN";
+        guardrail = {
+          ...guardrail,
+          parsedStatus: "NEED_HUMAN",
+          shouldStop: true,
+          stopReason: "status_need_human",
+        };
       }
     }
 
