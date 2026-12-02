@@ -868,6 +868,7 @@ void bootstrap();
 Bun.serve({
   hostname: "127.0.0.1",
   port: CONTROL_PORT,
+  idleTimeout: 120,
   async fetch(req) {
     const url = new URL(req.url);
 
