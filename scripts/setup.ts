@@ -62,8 +62,9 @@ function installOmniRoute(repoRoot: string, tmpRuntimeDir: string, dryRun: boole
   const omniDir = path.join(repoRoot, "tools", "omniroute");
   const omniBin = path.join(omniDir, "node_modules", ".bin", nodeBin("omniroute"));
   const omniPkg = path.join(omniDir, "node_modules", "omniroute", "package.json");
+  const omniMjs = path.join(omniDir, "node_modules", "omniroute", "bin", "omniroute.mjs");
 
-  if (fs.existsSync(omniBin) && fs.existsSync(omniPkg)) {
+  if ((fs.existsSync(omniBin) || fs.existsSync(omniMjs)) && fs.existsSync(omniPkg)) {
     logStep("omniroute", `Already installed at ${omniDir}`);
     return;
   }
