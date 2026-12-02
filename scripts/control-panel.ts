@@ -268,18 +268,35 @@ async function ensureAistudioRunning(force = false) {
   );
 }
 
-async function loginOmniroute(): Promise<string | null> {
+let cachedOmniCookie: string | null = null;
+let lastOmniLoginFailAt = 0;
+
+async function loginOmniroute(force = false): Promise<string | null> {
+  if (!force && cachedOmniCookie) return cachedOmniCookie;
+  if (!force && Date.now() - lastOmniLoginFailAt < 10_000) return null;
+
   const password = ensureOmnirouteEnv();
-  const res = await fetch(`http://127.0.0.1:${OMNIROUTE_PORT}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password }),
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!res.ok) return null;
-  const setCookie = res.headers.get("set-cookie") || "";
-  const match = setCookie.match(/auth_token=[^;]+/);
-  return match ? match[0] : null;
+  try {
+    const res = await fetch(`http://127.0.0.1:${OMNIROUTE_PORT}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      cachedOmniCookie = null;
+      lastOmniLoginFailAt = Date.now();
+      return null;
+    }
+    const setCookie = res.headers.get("set-cookie") || "";
+    const match = setCookie.match(/auth_token=[^;]+/);
+    cachedOmniCookie = match ? match[0] : null;
+    if (!cachedOmniCookie) lastOmniLoginFailAt = Date.now();
+    return cachedOmniCookie;
+  } catch {
+    lastOmniLoginFailAt = Date.now();
+    return null;
+  }
 }
 
 async function ensureMcpBridgeKey(): Promise<boolean> {
@@ -624,12 +641,15 @@ async function stopAllManaged() {
 async function bootstrap() {
   ensureOmnirouteEnv();
   await Promise.all([ensureOmnirouteRunning(), ensureGeminiWebRunning(), ensureAistudioRunning(false)]);
-  for (let i = 0; i < 20; i++) {
-    if (await isPortListening(OMNIROUTE_PORT)) {
-      await ensureMcpBridgeKey();
-      await syncBrainCombo();
-      break;
-    }
+  for (let i = 0; i < 30; i++) {
+    try {
+      const h = await fetch(`http://127.0.0.1:${OMNIROUTE_PORT}/api/health`, { signal: AbortSignal.timeout(1500) });
+      if (h.ok) {
+        await ensureMcpBridgeKey();
+        await syncBrainCombo();
+        break;
+      }
+    } catch { /* wait for Next.js health */ }
     await Bun.sleep(1000);
   }
 }
@@ -1006,13 +1026,27 @@ Bun.serve({
     }
 
     if (req.method === "POST" && url.pathname === "/api/sync-combo") {
+      await ensureOmnirouteRunning();
       await ensureMcpBridgeKey();
       const result = await syncBrainCombo();
-      return Response.json(result, { status: result.ok ? 200 : 400 });
+      return Response.json(
+        { ...result, ...(result.ok ? {} : { error: result.message }) },
+        { status: result.ok ? 200 : 400 }
+      );
     }
 
     if (req.method === "POST" && url.pathname === "/api/test-brain") {
       try {
+        if (!existsSync(MCP_BRIDGE_PATH)) {
+          await ensureMcpBridgeKey();
+          await syncBrainCombo();
+        }
+        if (!existsSync(MCP_BRIDGE_PATH)) {
+          return Response.json(
+            { ok: false, error: "MCP bridge key not provisioned yet. Wait a moment for OmniRoute or click Sync brain-combo." },
+            { status: 400 }
+          );
+        }
         const bridge = JSON.parse(readFileSync(MCP_BRIDGE_PATH, "utf8")) as { apiKey?: string };
         if (!bridge.apiKey) {
           return Response.json({ ok: false, error: "MCP bridge key not provisioned yet." }, { status: 400 });
