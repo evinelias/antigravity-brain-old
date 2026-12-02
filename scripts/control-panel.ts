@@ -660,6 +660,66 @@ async function bootstrap() {
   }
 }
 
+export interface ComboRouteStatus {
+  configuredOrder: string[];
+  activeMode: "PRIMARY" | "FALLBACK" | "UNAVAILABLE";
+  activeProvider: "aistudio2api" | "gemini-web2api-go" | null;
+  reason?: string;
+}
+
+export function computeComboRoutingState(
+  providers: {
+    aistudioReady: boolean;
+    aistudioReason?: string;
+    geminiWebReady: boolean;
+    geminiWebReason?: string;
+  },
+  combos: { brainThinkChain: string[]; brainCodeChain: string[] }
+): { brainThink: ComboRouteStatus; brainCode: ComboRouteStatus } {
+  const thinkOrder =
+    combos.brainThinkChain.length > 0
+      ? combos.brainThinkChain
+      : ["gemini-web2api-go/gemini-4-neon-thinking", "aistudio2api/gemini-4-hydrogen"];
+  const codeOrder =
+    combos.brainCodeChain.length > 0
+      ? combos.brainCodeChain
+      : ["aistudio2api/gemini-4-hydrogen", "gemini-web2api-go/gemini-4-neon-thinking"];
+
+  const brainThink: ComboRouteStatus = providers.geminiWebReady
+    ? { configuredOrder: thinkOrder, activeMode: "PRIMARY", activeProvider: "gemini-web2api-go" }
+    : providers.aistudioReady
+      ? {
+          configuredOrder: thinkOrder,
+          activeMode: "FALLBACK",
+          activeProvider: "aistudio2api",
+          reason: providers.geminiWebReason || "Gemini Web (8083) unavailable — falling back to AI Studio (2048)",
+        }
+      : {
+          configuredOrder: thinkOrder,
+          activeMode: "UNAVAILABLE",
+          activeProvider: null,
+          reason: "Both Gemini Web (8083) and AI Studio (2048) unavailable",
+        };
+
+  const brainCode: ComboRouteStatus = providers.aistudioReady
+    ? { configuredOrder: codeOrder, activeMode: "PRIMARY", activeProvider: "aistudio2api" }
+    : providers.geminiWebReady
+      ? {
+          configuredOrder: codeOrder,
+          activeMode: "FALLBACK",
+          activeProvider: "gemini-web2api-go",
+          reason: providers.aistudioReason || "AI Studio (2048) unavailable/unauthenticated — falling back to Gemini Web (8083)",
+        }
+      : {
+          configuredOrder: codeOrder,
+          activeMode: "UNAVAILABLE",
+          activeProvider: null,
+          reason: "Both AI Studio (2048) and Gemini Web (8083) unavailable",
+        };
+
+  return { brainThink, brainCode };
+}
+
 const STATUS_CACHE_TTL_MS = 4000;
 let statusCache: { data: Record<string, unknown>; expiresAt: number } | null = null;
 let statusInFlight: Promise<Record<string, unknown>> | null = null;
@@ -791,11 +851,42 @@ async function buildStatusPayload(): Promise<Record<string, unknown>> {
   ]);
 
   const aiModels = aiModelsRes.status === "fulfilled" ? aiModelsRes.value : [];
+  const aiAuth = hasAistudioAuth();
   const gemBundle =
     gemBundleRes.status === "fulfilled"
       ? gemBundleRes.value
       : { models: [] as string[], cookieCount: 0, telemetry: "Telemetry unavailable" as unknown };
-  const omniTelemetry = omniTelRes.status === "fulfilled" ? omniTelRes.value : "Telemetry unavailable";
+  const rawOmni = omniTelRes.status === "fulfilled" ? omniTelRes.value : "Telemetry unavailable";
+  const routingState = computeComboRoutingState(
+    {
+      aistudioReady: aiOnline && aiAuth && aiModels.length > 0,
+      aistudioReason: !aiOnline
+        ? "AI Studio (2048) unreachable — falling back to Gemini Web (8083)"
+        : !aiAuth
+          ? "AI Studio (2048) unauthenticated — falling back to Gemini Web (8083)"
+          : aiModels.length === 0
+            ? "AI Studio (2048) has no models — falling back to Gemini Web (8083)"
+            : undefined,
+      geminiWebReady: gemOnline && gemBundle.cookieCount > 0 && gemBundle.models.length > 0,
+      geminiWebReason: !gemOnline
+        ? "Gemini Web (8083) unreachable — falling back to AI Studio (2048)"
+        : gemBundle.cookieCount === 0
+          ? "Gemini Web (8083) has no session cookies — falling back to AI Studio (2048)"
+          : undefined,
+    },
+    {
+      brainThinkChain:
+        rawOmni && typeof rawOmni === "object" && "brainThinkChain" in rawOmni
+          ? ((rawOmni as { brainThinkChain?: string[] }).brainThinkChain ?? [])
+          : [],
+      brainCodeChain:
+        rawOmni && typeof rawOmni === "object" && "brainCodeChain" in rawOmni
+          ? ((rawOmni as { brainCodeChain?: string[] }).brainCodeChain ?? [])
+          : [],
+    }
+  );
+  const omniTelemetry =
+    rawOmni && typeof rawOmni === "object" ? { ...(rawOmni as Record<string, unknown>), routingState } : rawOmni;
 
   return {
     omniroute: { online: omniOnline, port: OMNIROUTE_PORT },
@@ -863,9 +954,10 @@ async function getCachedStatusPayload(fresh: boolean): Promise<Record<string, un
   }
 }
 
-void bootstrap();
+if (import.meta.main) {
+  void bootstrap();
 
-Bun.serve({
+  Bun.serve({
   hostname: "127.0.0.1",
   port: CONTROL_PORT,
   idleTimeout: 120,
@@ -1107,6 +1199,7 @@ Bun.serve({
 
     return new Response("Not Found", { status: 404 });
   },
-});
+  });
+}
 
 console.log(`Antigravity Brain Control Panel listening on http://127.0.0.1:${CONTROL_PORT}`);

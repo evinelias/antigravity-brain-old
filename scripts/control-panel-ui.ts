@@ -751,8 +751,20 @@ export function renderControlPanelHtml(): string {
     var chainArr = Array.isArray(chain) ? chain : String(chain).split('->');
     el('routeP1').textContent = pick(chainArr[0], 'gemini-4-neon-thinking');
     el('routeP2').textContent = pick(chainArr[1], 'gemini-4-hydrogen');
-    el('routeThink').textContent = Array.isArray(omTel.brainThinkChain) && omTel.brainThinkChain.length > 0 ? omTel.brainThinkChain.join(' -> ') : '--';
-    el('routeCode').textContent = Array.isArray(omTel.brainCodeChain) && omTel.brainCodeChain.length > 0 ? omTel.brainCodeChain.join(' -> ') : '--';
+    var rs = omTel.routingState || {};
+    var formatRoute = function (r, fallbackChain) {
+      if (r && r.activeMode) {
+        var tag = r.activeMode === 'PRIMARY'
+          ? '[Primary: ' + (r.activeProvider || '--') + ']'
+          : (r.activeMode === 'FALLBACK'
+              ? '[Fallback: ' + (r.activeProvider || '--') + ' — ' + (r.reason || 'Primary unavailable') + ']'
+              : '[Unavailable]');
+        return tag;
+      }
+      return Array.isArray(fallbackChain) && fallbackChain.length > 0 ? fallbackChain.join(' -> ') : '--';
+    };
+    el('routeThink').textContent = formatRoute(rs.brainThink, omTel.brainThinkChain);
+    el('routeCode').textContent = formatRoute(rs.brainCode, omTel.brainCodeChain);
     el('telMcp').textContent = mcpOk ? 'Synced' : 'Missing';
 
     var gwTel = tel.geminiWeb && typeof tel.geminiWeb === 'object' ? tel.geminiWeb : {};
