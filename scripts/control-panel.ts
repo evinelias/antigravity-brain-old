@@ -183,8 +183,32 @@ async function ensureOmnirouteRunning() {
   );
 }
 
+function ensureGeminiWebConfig() {
+  if (existsSync(GEMINI_WEB_CONFIG)) return;
+  const tplPath = path.join(WORKSPACE_ROOT, "tools", "gemini-web2api", "config.template.json");
+  let cfg: Record<string, unknown> = {
+    port: GEMINI_WEB_PORT,
+    host: "127.0.0.1",
+    db_path: ".gemini-web2api-data/gemini.db",
+    admin_enabled: true,
+    admin_token: crypto.randomBytes(16).toString("hex"),
+    default_model: "gemini-3.6-flash",
+    request_timeout_sec: 300,
+    retry_attempts: 3,
+  };
+  if (existsSync(tplPath)) {
+    try {
+      const tpl = JSON.parse(readFileSync(tplPath, "utf8")) as Record<string, unknown>;
+      cfg = { ...tpl, ...cfg, admin_token: crypto.randomBytes(16).toString("hex") };
+    } catch { /* use defaults */ }
+  }
+  mkdirSync(GEMINI_WEB_DATA, { recursive: true });
+  writeFileSync(GEMINI_WEB_CONFIG, JSON.stringify(cfg, null, 2) + "\n", "utf8");
+}
+
 async function ensureGeminiWebRunning() {
   if (await isPortListening(GEMINI_WEB_PORT)) return;
+  ensureGeminiWebConfig();
   const exe = resolveProviderBinary(WORKSPACE_ROOT, "gemini-web2api", "gemini-web2api-go");
   if (!existsSync(exe) || !existsSync(GEMINI_WEB_CONFIG)) return;
   await startService("geminiWeb2api", [exe, "-config", "config.json"], GEMINI_WEB_DATA, {}, "gemini-web2api");
@@ -927,6 +951,18 @@ Bun.serve({
           return Response.json(
             { ok: false, error: "Google session cookies not found yet. Finish signing in on gemini.google.com first." },
             { status: 400 }
+          );
+        }
+
+        await ensureGeminiWebRunning();
+        for (let i = 0; i < 10; i++) {
+          if (await isPortListening(GEMINI_WEB_PORT)) break;
+          await Bun.sleep(500);
+        }
+        if (!(await isPortListening(GEMINI_WEB_PORT))) {
+          return Response.json(
+            { ok: false, error: "gemini-web2api-go (127.0.0.1:8083) is offline and could not be started." },
+            { status: 503 }
           );
         }
 
