@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { renderControlPanelHtml } from "./control-panel-ui.ts";
@@ -231,8 +231,8 @@ function syncLegacyAistudioAuth() {
       const src = path.join(legacyDir, f);
       const dst = path.join(AISTUDIO_AUTH_DIR, f);
       try {
-        copyFileSync(src, dst);
-      } catch { /* ignore dirs/locked */ }
+        cpSync(src, dst, { recursive: true });
+      } catch { /* ignore locked */ }
     }
   } catch { /* ignore */ }
 }
