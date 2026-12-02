@@ -166,6 +166,7 @@ async function startService(
 
 async function ensureOmnirouteRunning() {
   if (await isPortListening(OMNIROUTE_PORT)) return;
+  const omniEnv = parseEnvFile(OMNIROUTE_ENV);
   const localBin = path.join(WORKSPACE_ROOT, "tools", "omniroute", "node_modules", ".bin", nodeBin("omniroute"));
   const bin = existsSync(localBin) ? localBin : nodeBin("omniroute");
   const cmd = process.platform === "win32" ? ["cmd.exe", "/c", bin, "--no-open"] : [bin, "--no-open"];
@@ -174,6 +175,7 @@ async function ensureOmnirouteRunning() {
     cmd,
     WORKSPACE_ROOT,
     {
+      ...omniEnv,
       DATA_DIR: OMNIROUTE_DATA,
       OMNIROUTE_SERVER_HOST: "127.0.0.1",
       REQUIRE_API_KEY: "true",
