@@ -897,18 +897,28 @@ Bun.serve({
       if (aistudioLoginRunning) {
         return Response.json({ ok: true, message: "AI Studio login already in progress." });
       }
+      const exe = resolveProviderBinary(WORKSPACE_ROOT, "aistudio2api", "aistudio2api");
+      if (!existsSync(exe)) {
+        return Response.json({ ok: false, error: `aistudio2api binary not found at ${exe}` }, { status: 500 });
+      }
       aistudioLoginRunning = true;
       aistudioLogs = ["Starting isolated AI Studio login (Secondary Account B only)..."];
 
-      const proc = Bun.spawn(
-        ["pwsh", "-NoProfile", "-File", path.join(WORKSPACE_ROOT, "scripts", "aistudio2api-cli.ps1"), "setup", "--login"],
-        {
-          cwd: WORKSPACE_ROOT,
-          env: { ...process.env, TEMP: TMP_RUNTIME, TMP: TMP_RUNTIME },
-          stdout: "pipe",
-          stderr: "pipe",
-        }
-      );
+      const proc = Bun.spawn([exe, "setup", "--login"], {
+        cwd: AISTUDIO_DATA,
+        env: {
+          ...process.env,
+          TEMP: TMP_RUNTIME,
+          TMP: TMP_RUNTIME,
+          XDG_CACHE_HOME: path.join(AISTUDIO_DATA, "cache"),
+          XDG_DATA_HOME: AISTUDIO_DATA,
+          XDG_CONFIG_HOME: path.join(AISTUDIO_DATA, "config"),
+          LOCALAPPDATA: path.join(AISTUDIO_DATA, "localappdata"),
+          APPDATA: path.join(AISTUDIO_DATA, "appdata"),
+        },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
 
       const readStream = async (stream: ReadableStream<Uint8Array> | null) => {
         if (!stream) return;

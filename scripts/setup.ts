@@ -224,7 +224,10 @@ async function ensureProviderBinaries(repoRoot: string, dryRun: boolean): Promis
     const archivePath = path.join(tmpDir, asset.name);
     await downloadToFile(asset.browser_download_url, archivePath);
     try {
-      const extractCmd = ["tar", "-xf", archivePath, "-C", targetDir];
+      const extractCmd =
+        process.platform !== "win32" && asset.name.toLowerCase().endsWith(".zip")
+          ? ["unzip", "-o", archivePath, "-d", targetDir]
+          : ["tar", "-xf", archivePath, "-C", targetDir];
       const extractRes = Bun.spawnSync(extractCmd, {
         stdin: "ignore",
         stdout: "inherit",
@@ -298,7 +301,7 @@ function upsertMcpConfig(repoRoot: string, geminiConfigDir: string, tmpRuntimeDi
       ? (config.mcpServers as Record<string, unknown>)
       : {};
 
-  const bunPath = Bun.which("bun") ?? "bun";
+  const bunPath = Bun.which("bun") ?? process.execPath;
   const updatedConfig: Record<string, unknown> = {
     ...config,
     mcpServers: {
