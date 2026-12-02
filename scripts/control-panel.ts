@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { renderControlPanelHtml } from "./control-panel-ui.ts";
@@ -220,7 +220,25 @@ async function ensureGeminiWebRunning() {
   await startService("geminiWeb2api", [exe, "-config", "config.json"], GEMINI_WEB_DATA, {}, "gemini-web2api");
 }
 
+function syncLegacyAistudioAuth() {
+  const legacyDir = path.join(AISTUDIO_DIR, "auth");
+  try {
+    mkdirSync(AISTUDIO_AUTH_DIR, { recursive: true });
+    if (readdirSync(AISTUDIO_AUTH_DIR).some((f) => !f.startsWith("."))) return;
+    if (!existsSync(legacyDir)) return;
+    for (const f of readdirSync(legacyDir)) {
+      if (f.startsWith(".")) continue;
+      const src = path.join(legacyDir, f);
+      const dst = path.join(AISTUDIO_AUTH_DIR, f);
+      try {
+        copyFileSync(src, dst);
+      } catch { /* ignore dirs/locked */ }
+    }
+  } catch { /* ignore */ }
+}
+
 function hasAistudioAuth(): boolean {
+  syncLegacyAistudioAuth();
   try {
     return readdirSync(AISTUDIO_AUTH_DIR).some((f) => !f.startsWith("."));
   } catch {
@@ -260,7 +278,7 @@ async function ensureAistudioRunning(force = false) {
   const aistudioEnv = parseEnvFile(AISTUDIO_ENV);
   await startService(
     "aistudio2api",
-    [exe, "-listen", `127.0.0.1:${AISTUDIO_PORT}`, "-auth", "auth"],
+    [exe, "-listen", `127.0.0.1:${AISTUDIO_PORT}`, "-auth", AISTUDIO_AUTH_DIR],
     AISTUDIO_DATA,
     {
       ...aistudioEnv,
@@ -996,7 +1014,7 @@ if (import.meta.main) {
       aistudioLoginRunning = true;
       aistudioLogs = ["Starting isolated AI Studio login (Secondary Account B only)..."];
 
-      const proc = Bun.spawn([exe, "setup", "--login"], {
+      const proc = Bun.spawn([exe, "-auth", AISTUDIO_AUTH_DIR, "setup", "--login"], {
         cwd: AISTUDIO_DATA,
         env: {
           ...process.env,
@@ -1028,9 +1046,18 @@ if (import.meta.main) {
         aistudioLoginRunning = false;
         pushAistudioLog(`Login exited with code ${code}`);
         if (code === 0) {
+          syncLegacyAistudioAuth();
+          const existingProc = managedProcs.get("aistudio2api");
+          if (existingProc) {
+            try { stopPid(existingProc.pid); existingProc.kill(); } catch { /* ignore */ }
+            managedProcs.delete("aistudio2api");
+            updatePid("aistudio2api", undefined);
+            await Bun.sleep(1000);
+          }
           await ensureAistudioRunning(true);
-          await Bun.sleep(2000);
+          await Bun.sleep(2500);
           await syncBrainCombo();
+          statusCache = null;
         }
       });
 
